@@ -12,9 +12,9 @@ Hjemmesiden og synkroniseringskoden er klar. Selve Discord-applikationen skal op
 
 Botten kører som planlagte API-forespørgsler fra GitHub Actions. Den behøver ikke en ekstra hostingserver og behøver ikke stå online i Discord. Der er ingen slashkommandoer.
 
-## 2. Tilføj Discord-serverens ID
+## 2. Kontrollér server og roller
 
-Aktivér Developer Mode i Discord, og brug **Copy Server ID** på AuraMCs server. Åbn `discord-sync/config.json` på GitHub, og indsæt ID'et som tekst i `guildId`.
+AuraMCs server-ID **1567266540351524915** er allerede sat ind i `discord-sync/config.json`. Det er fundet via den oplyste Discord-invitation til **» AuraMC NETWORK «**. Hvis Discord-serveren skiftes, skal ID'et opdateres i denne fil.
 
 Rollerne er allerede indsat i den ønskede rækkefølge:
 
