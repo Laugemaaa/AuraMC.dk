@@ -1,0 +1,24 @@
+name: Check Discord role names and IDs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Read role names and IDs only
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile } from 'node:fs/promises';
+          import { discordRequest } from './discord-sync/sync.mjs';
+          const config = JSON.parse(await readFile('discord-sync/config.json', 'utf8'));
+          const token = process.env.DISCORD_BOT_TOKEN;
+          if (!token) throw new Error('DISCORD_BOT_TOKEN mangler.');
+          const roles = await discordRequest(`/guilds/${config.guildId}/roles`, token);
+          console.log(JSON.stringify(roles.filter(role => !role.managed && role.id !== config.guildId).map(({ id, name }) => ({ id, name })), null, 2));
+          JS
