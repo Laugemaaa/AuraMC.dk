@@ -117,7 +117,9 @@ function buildWheel(container) {
 document.querySelectorAll('.copy').forEach(button => button.addEventListener('click', copyIP));
 document.querySelectorAll('[data-info]').forEach(button => button.addEventListener('click', () => showInfo(button.dataset.info)));
 document.querySelectorAll('[data-play]').forEach(button => button.addEventListener('click', () => {
-  document.querySelector('#play').scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  const playSection = document.querySelector('#play');
+  if (playSection) playSection.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  else location.href = 'index.html#play';
   closeMobileMenu();
 }));
 document.querySelector('.close').addEventListener('click', () => dialog.close());
@@ -150,10 +152,10 @@ document.addEventListener('keydown', event => {
 });
 document.querySelectorAll('.sidebar a').forEach(link => link.addEventListener('click', () => {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-  document.querySelector('.nav-item[href="#top"]').classList.add('active');
+  document.querySelector('.nav-item[href="#top"]')?.classList.add('active');
   closeMobileMenu();
 }));
-document.querySelector('.nav-item[href="#top"]').classList.add('active');
+document.querySelector('.nav-item[href="#top"]')?.classList.add('active');
 
 // Pointer effects stay on the hovered element and respect reduced motion.
 document.querySelectorAll('button, a.nav-item, a.primary, .nav-group summary').forEach(element => {

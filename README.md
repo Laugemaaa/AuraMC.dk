@@ -32,3 +32,9 @@ Fast venstremenu med egen scrolling og sammenfoldning på computer. På mobil å
 Hoverglød, klikbølger, fold-ud-menuer, dialoger og svævende CSS-elementer respekterer systemets indstilling for reduceret bevægelse.
 
 Wheel of Names fungerer lokalt i browseren. Bans, support tickets, regler, staff, spilletid, itempriser, anmeldelser, appeals og ansøgninger har informationsdialoger; serverdata og indsendelser er endnu ikke integreret.
+
+## Butik
+
+`shop.html` åbner butikken. Produktdata og kategorier findes i `shop.js`; udseendet i `shop.css`. Butikken indeholder tre foreløbige ranks, to kits, syv pets og key-pakker på 1, 3 og 5.
+
+Minecraft-navn og kurv gemmes kun i browserens localStorage. Priser, produktindhold, betaling og levering til Minecraft-serveren er endnu ikke tilknyttet. Der er ingen aktiv checkout.
