@@ -39,8 +39,8 @@ main, footer { margin-left: var(--sidebar); transition: margin-left .35s cubic-b
 .nav-group[open] summary>svg:last-of-type { transform: rotate(180deg); }
 .nav-group[open] summary { color: #d5b8ff; background: #a875ff0a; }
 .submenu { border-left: 1px solid #9c6edc40; margin: 7px 0 13px 25px; padding-left: 19px; animation: submenu-in .25s ease both; }
-.submenu button { display: block; padding: 8px 7px; font-size: 13px; color: #95909f; background: transparent; text-align: left; width: 100%; transition: color .2s, transform .2s; }
-.submenu button:hover { color: #caa6ff; transform: translateX(4px); }
+.submenu button, .submenu a { display: block; padding: 8px 7px; font-size: 13px; color: #95909f; background: transparent; text-align: left; width: 100%; transition: color .2s, transform .2s; }
+.submenu button:hover, .submenu a:hover { color: #caa6ff; transform: translateX(4px); }
 .nav-label { display: flex; align-items: center; gap: 15px; color: #77727f; font-size: 11px; letter-spacing: 2.5px; font-weight: 700; text-transform: uppercase; margin: 28px 15px 13px; }
 .nav-label:after { content: ''; height: 1px; background: #ffffff10; flex: 1; }
 .sidebar-bottom { margin-top: auto; border-top: 1px solid var(--line); padding: 14px 21px; background: #101013; }
@@ -170,3 +170,5 @@ a.primary { position: relative; overflow: hidden; }
 a.primary:active { scale: .97; }
 @media (max-width: 1000px) and (min-width: 821px) { .connection-panel .join-steps { padding: 23px; }.connection-actions .address { font-size: 16px; } }
 @media (max-width: 640px) { .connection-panel { grid-template-columns: 1fr; }.direct-guide { border-left: 0; border-top: 1px solid #ffffff0a; }.superawesome-guide>.edition { min-height: 42px; } }
+
+.nav-group.active summary { background: #b083ff15; color: #d3baff; box-shadow: inset 3px 0 #b88dff; }

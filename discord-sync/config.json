@@ -1,0 +1,27 @@
+{
+  "guildId": "",
+  "groups": [
+    {
+      "id": "staff",
+      "title": "Staff",
+      "roles": [
+        { "name": "Ejer" },
+        { "name": "H-Admin" },
+        { "name": "Admin" },
+        { "name": "Mod" },
+        { "name": "Hjælper" },
+        { "name": "Bygger" }
+      ]
+    },
+    {
+      "id": "vagter",
+      "title": "Vagter",
+      "roles": [
+        { "name": "Direktør" },
+        { "name": "Inspektør" },
+        { "name": "Officer" },
+        { "name": "C-Vagt" }
+      ]
+    }
+  ]
+}

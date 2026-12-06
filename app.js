@@ -28,7 +28,6 @@ const content = {
   news: ['Nyheder', 'Nyt fra AuraMC', 'Nyhederne på forsiden er foreløbige introduktionstekster. De kan erstattes med serverens officielle udmeldinger.'],
   bans: ['Moderation', 'Bans', 'Banoversigten er endnu ikke koblet til serveren. Når integrationen er klar, kan denne oversigt vise de relevante moderationer.'],
   suggestions: ['Fællesskab', 'Forslag', 'Har du en idé til AuraMC? Forslagsfunktionen får plads her. Der er endnu ikke en tilknyttet kanal til at sende eller gemme forslag.'],
-  staff: ['Teamet', 'Staff / Vagter', 'Her kommer oversigten over AuraMCs team og vagter. Navne og roller vises, når de er oplyst.'],
   time: ['Spillerstatistik', 'Online Tid', 'Statistikken er endnu ikke forbundet til Minecraft-serveren. Derfor vises der ingen spillertider eller ranglister endnu.'],
   prices: ['Økonomi', 'Item Priser', 'Her kommer serverens vejledende itempriser. Priser og kategorier tilføjes, når de er fastlagt for AuraMC.'],
   reports: ['Spiller', 'Anmeld en spiller', 'Anmeldelsessystemet er endnu ikke tilknyttet. Når det er klar, vil du kunne indsende spillerens navn, tidspunkt og dokumentation. Indtil da skal du bruge serverens eksisterende kontaktvej til staff.'],
@@ -165,6 +164,12 @@ document.querySelectorAll('.sidebar .nav-item').forEach(item => {
   if (active) item.setAttribute('aria-current', 'page');
   else item.removeAttribute('aria-current');
 });
+
+const staffNavigation = document.querySelector('.nav-group summary[title="Staff / Vagter"]')?.parentElement;
+if (currentPage === 'staff' && staffNavigation) {
+  staffNavigation.open = true;
+  staffNavigation.classList.add('active');
+}
 
 // Pointer effects stay on the hovered element and respect reduced motion.
 document.querySelectorAll('button, a.nav-item, a.primary, .nav-group summary').forEach(element => {
