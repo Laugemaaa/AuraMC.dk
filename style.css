@@ -116,3 +116,23 @@ body.sidebar-collapsed { --sidebar: 80px; }.sidebar-collapsed .side-logo, .sideb
 }
 
 @media (max-width: 820px) { body.sidebar-open { overflow: hidden; } }
+
+/* Original AuraMC artwork, preserved with its transparent background. */
+.sidebar-brand { min-height: 144px; padding-block: 14px; }
+.side-logo { display: block; line-height: 0; }
+.side-logo img { display: block; width: 112px; height: auto; filter: drop-shadow(0 5px 12px #0005); transition: transform .3s ease, filter .3s ease; }
+.side-logo:hover img { transform: translateY(-3px) rotate(-2deg); filter: drop-shadow(0 5px 15px #ae60f633); }
+.hero-logo { position: relative; z-index: 1; width: min(100%, 340px); height: auto; object-fit: contain; filter: drop-shadow(0 15px 25px #0005); animation: logo-float 6s ease-in-out infinite; }
+.aura-art { height: 380px; }
+.aura-art .floating-shard { z-index: -1; }
+.aura-art .art-caption { bottom: -5px; }
+.welcome-logo { width: 205px; height: auto; position: relative; filter: drop-shadow(0 9px 12px #0005); }
+.world-preview { min-height: 280px; }
+.world-preview .image-label { bottom: 13px; }
+.join-logo { width: 155px; height: auto; filter: drop-shadow(0 6px 12px #0004); }
+.footer-brand img { width: 94px; height: auto; display: block; }
+.footer-brand small { margin-top: 10px; }
+@keyframes logo-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@media (max-width: 1150px) { .hero-logo { width: min(100%, 280px); } }
+@media (max-width: 820px) { .sidebar-brand { padding-block: 14px; } }
+@media (max-width: 560px) { .aura-art { height: 310px; }.hero-logo { width: 285px; max-width: 100%; } }
