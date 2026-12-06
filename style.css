@@ -143,3 +143,30 @@ body.sidebar-collapsed { --sidebar: 80px; }.sidebar-collapsed .side-logo, .sideb
 .sponsor-logo { display: block; width: 100%; max-width: 360px; height: auto; object-fit: contain; transition: transform .3s ease; }
 .sponsor-preview:hover .sponsor-logo { transform: scale(1.035); }
 @media (max-width: 560px) { .sponsor-preview { min-height: 210px; padding-inline: 25px; } }
+
+/* Two independent connection guides, using the existing gray/purple split. */
+.connection-panel { grid-template-columns: 1fr 1fr; align-items: stretch; }
+.connection-panel > section { display: flex; flex-direction: column; min-width: 0; }
+.superawesome-guide { background: #222126; }
+.direct-guide { background: #292330; border-left: 1px solid #ffffff0a; }
+.connection-panel .edition { align-self: flex-start; }
+.connection-panel h3 { margin-top: 24px; }
+.connection-intro { font-size: 14px; margin-bottom: 10px; }
+.connection-intro strong { color: #ddd2e9; }
+.connection-panel ol { margin-bottom: 24px; }
+.connection-panel code { font: 13px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; color: #d3b5f6; overflow-wrap: anywhere; }
+.connection-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: auto; }
+.connection-actions .address { font-size: 18px; max-width: 100%; padding: 12px 16px; overflow-wrap: anywhere; }
+.connection-actions .address span { margin-left: 12px; }
+.command-copy { display: flex; gap: 18px; align-items: center; padding: 10px 14px; border: 1px solid #ffffff10; border-radius: 7px; background: #1b191e; transition: border-color .2s, transform .2s; max-width: 100%; }
+.command-copy:hover { border-color: #b98aec77; transform: translateY(-2px); }
+.command-copy>span { color: #b78be6; font-size: 14px; }
+.direct-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; min-height: 74px; }
+.direct-heading .edition { align-self: center; }
+.connection-logo { width: 75px; height: auto; flex-shrink: 0; }
+.superawesome-guide>.edition { min-height: 74px; display: flex; align-items: center; padding-bottom: 0; }
+.connection-panel .small { margin-top: 12px; }
+a.primary { position: relative; overflow: hidden; }
+a.primary:active { scale: .97; }
+@media (max-width: 1000px) and (min-width: 821px) { .connection-panel .join-steps { padding: 23px; }.connection-actions .address { font-size: 16px; } }
+@media (max-width: 640px) { .connection-panel { grid-template-columns: 1fr; }.direct-guide { border-left: 0; border-top: 1px solid #ffffff0a; }.superawesome-guide>.edition { min-height: 42px; } }

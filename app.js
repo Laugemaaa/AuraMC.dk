@@ -7,12 +7,14 @@ const sidebarToggle = document.querySelector('.sidebar-toggle');
 let toastTimer;
 let spinTimer;
 
-async function copyIP() {
+async function copyIP(event) {
+  const button = event.currentTarget;
+  const value = button.dataset.copy || 'AuraMC.dk';
   try {
-    await navigator.clipboard.writeText('AuraMC.dk');
-    toast.textContent = 'Serveradressen er kopieret!';
+    await navigator.clipboard.writeText(value);
+    toast.textContent = button.dataset.message || 'Serveradressen er kopieret!';
   } catch {
-    toast.textContent = 'Serveradresse: AuraMC.dk';
+    toast.textContent = `Kopiér manuelt: ${value}`;
   }
   toast.classList.add('show');
   clearTimeout(toastTimer);
@@ -154,7 +156,7 @@ document.querySelectorAll('.sidebar a').forEach(link => link.addEventListener('c
 document.querySelector('.nav-item[href="#top"]').classList.add('active');
 
 // Pointer effects stay on the hovered element and respect reduced motion.
-document.querySelectorAll('button, a.nav-item, .nav-group summary').forEach(element => {
+document.querySelectorAll('button, a.nav-item, a.primary, .nav-group summary').forEach(element => {
   element.addEventListener('click', event => {
     if (reducedMotion.matches || event.detail === 0) return;
     const rect = element.getBoundingClientRect();
