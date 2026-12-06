@@ -23,7 +23,7 @@ Domænet tilføjes til sidst. Der er derfor ingen CNAME-fil endnu.
 - app.js: kopiknap, dialoger og mobilmenu.
 - assets/aura-world.png: original AI-genereret illustration.
 
-Nyheder er foreløbige. Butik, Discord, serverversion og eventuel Bedrock-understøttelse skal oplyses før endelig lancering.
+Nyheder og butiksprodukter er foreløbige. Priser, betalingslinks, serverversion og eventuel Bedrock-understøttelse mangler før endelig lancering.
 
 ## Sidemenu og effekter
 
@@ -31,10 +31,16 @@ Fast venstremenu med egen scrolling og sammenfoldning på computer. På mobil å
 
 Hoverglød, klikbølger, fold-ud-menuer, dialoger og svævende CSS-elementer respekterer systemets indstilling for reduceret bevægelse.
 
-Wheel of Names fungerer lokalt i browseren. Bans, support tickets, regler, staff, spilletid, itempriser, anmeldelser, appeals og ansøgninger har informationsdialoger; serverdata og indsendelser er endnu ikke integreret.
+Wheel of Names fungerer lokalt i browseren. Bans, staff, spilletid, itempriser, anmeldelser, appeals og ansøgninger har informationsdialoger; serverdata og indsendelser er endnu ikke integreret.
 
 ## Butik
 
 `shop.html` åbner butikken. Produktdata og kategorier findes i `shop.js`; udseendet i `shop.css`. Butikken indeholder tre foreløbige ranks, to kits, syv pets og key-pakker på 1, 3 og 5.
 
-Minecraft-navn og kurv gemmes kun i browserens localStorage. Priser, produktindhold, betaling og levering til Minecraft-serveren er endnu ikke tilknyttet. Der er ingen aktiv checkout.
+Butikken har direkte KØB NU-knapper uden navnefelt eller kurv. Produkternes checkoutUrl kan udfyldes med et betalingslink. Uden betalingslink viser knappen, at salget ikke er åbnet. Der gennemføres endnu ingen betaling eller levering.
+
+## Support og regler
+
+`support.html` henviser til AuraMCs Discord via https://discord.gg/AR5wY88bUj.
+
+`rules.html` indeholder brugerens Discord- og Minecraft-regler, dateret 22.01.2022 kl. 14.12. Den oprindelige nummerering er bevaret, inklusive det manglende punkt 11 for Discord.

@@ -23,13 +23,10 @@ async function copyIP(event) {
 
 const content = {
   welcome: ['Velkommen', 'Et nyt eventyr. En helt ny aura.', 'Velkommen til AuraMC.dk! Tag dine venner med, og begynd jeres næste Minecraft-eventyr. Her samler vi nyheder og information fra serveren.'],
-  community: ['Fællesskab', 'De bedste eventyr deles med venner', 'Inviter dine venner med på AuraMC.dk. Det officielle Discord-link bliver tilføjet, når det er klar.'],
-  shop: ['Butik', 'AuraMC-butikken', 'Den officielle butik er endnu ikke tilknyttet. Butikslink og eventuelle ranks bliver vist her, når oplysningerne er klar.'],
+  community: ['Fællesskab', 'De bedste eventyr deles med venner', 'Inviter dine venner med på AuraMC.dk. Du finder fællesskabet på vores Discord.'],
   updates: ['Opdateringer', 'Der er mere på vej', 'Her kommer serverens næste opdateringer. Dette nyhedsfelt er foreløbigt.'],
   news: ['Nyheder', 'Nyt fra AuraMC', 'Nyhederne på forsiden er foreløbige introduktionstekster. De kan erstattes med serverens officielle udmeldinger.'],
   bans: ['Moderation', 'Bans', 'Banoversigten er endnu ikke koblet til serveren. Når integrationen er klar, kan denne oversigt vise de relevante moderationer.'],
-  tickets: ['Support', 'Support Tickets', 'Har du tekniske problemer, kan du begynde med guiden og spørgsmålene nederst på siden. Ticketsystemet er endnu ikke tilknyttet, så du kan ikke oprette en ticket her endnu.'],
-  rules: ['Serverinformation', 'Regler på AuraMC', 'De officielle regler er endnu ikke tilføjet. Læs serverens gældende regler, når du logger ind. Denne side opdateres med det fulde regelsæt, når det er klar.'],
   suggestions: ['Fællesskab', 'Forslag', 'Har du en idé til AuraMC? Forslagsfunktionen får plads her. Der er endnu ikke en tilknyttet kanal til at sende eller gemme forslag.'],
   staff: ['Teamet', 'Staff / Vagter', 'Her kommer oversigten over AuraMCs team og vagter. Navne og roller vises, når de er oplyst.'],
   time: ['Spillerstatistik', 'Online Tid', 'Statistikken er endnu ikke forbundet til Minecraft-serveren. Derfor vises der ingen spillertider eller ranglister endnu.'],
@@ -60,6 +57,15 @@ function showInfo(key) {
   container.append(p);
   if (key === 'wheel') buildWheel(container);
   closeMobileMenu();
+  if (key === 'community') {
+    const link = document.createElement('a');
+    link.className = 'primary';
+    link.href = 'https://discord.gg/AR5wY88bUj';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Åbn vores Discord';
+    document.querySelector('#dialog-body').append(link);
+  }
   dialog.showModal();
 }
 
@@ -150,12 +156,15 @@ mobileLayout.addEventListener('change', () => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && document.body.classList.contains('sidebar-open')) { closeMobileMenu(); menu.focus(); }
 });
-document.querySelectorAll('.sidebar a').forEach(link => link.addEventListener('click', () => {
-  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-  document.querySelector('.nav-item[href="#top"]')?.classList.add('active');
-  closeMobileMenu();
-}));
-document.querySelector('.nav-item[href="#top"]')?.classList.add('active');
+document.querySelectorAll('.sidebar a').forEach(link => link.addEventListener('click', closeMobileMenu));
+const currentPage = document.body.dataset.page || 'index';
+document.querySelectorAll('.sidebar .nav-item').forEach(item => {
+  const href = item.getAttribute('href') || '';
+  const active = currentPage === 'index' ? href === '#top' : href === `${currentPage}.html`;
+  item.classList.toggle('active', active);
+  if (active) item.setAttribute('aria-current', 'page');
+  else item.removeAttribute('aria-current');
+});
 
 // Pointer effects stay on the hovered element and respect reduced motion.
 document.querySelectorAll('button, a.nav-item, a.primary, .nav-group summary').forEach(element => {

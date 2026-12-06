@@ -20,50 +20,28 @@ const products = [
   ...[1, 2, 3, 4, 5, 6, 7].map(n => ({ id: `pet-${n}`, category: 'pets', name: `Pet ${String(n).padStart(2, '0')}`, number: n, description: 'Dyretype og navn kommer snart.' })),
   ...[1, 3, 5].map(n => ({ id: `keys-${n}`, category: 'keys', name: `${n}x ${n === 1 ? 'Key' : 'Keys'}`, number: n, description: `En pakke med ${n} ${n === 1 ? 'key' : 'keys'}.` }))
 ];
-const productsById = new Map(products.map(product => [product.id, product]));
-const cartDialog = document.querySelector('#cart-dialog');
-const nameInput = document.querySelector('#minecraft-name');
-const feedback = document.querySelector('#account-feedback');
 const grid = document.querySelector('#product-grid');
-let cart = [];
 let selectedCategory = 'ranks';
+// Retire browser state from the removed account field and shopping cart.
 try {
-  const saved = JSON.parse(localStorage.getItem('auramc-store-cart') || '[]');
-  if (Array.isArray(saved)) {
-    const quantities = new Map();
-    saved.forEach(item => {
-      if (!item || !productsById.has(item.id) || !Number.isInteger(item.quantity) || item.quantity < 1) return;
-      quantities.set(item.id, Math.min(99, (quantities.get(item.id) || 0) + item.quantity));
-    });
-    cart = [...quantities].map(([id, quantity]) => ({ id, quantity }));
-  }
-  const savedName = localStorage.getItem('auramc-store-name') || '';
-  if (/^[A-Za-z0-9_]{3,16}$/.test(savedName)) nameInput.value = savedName;
-} catch { /* The store still works if browser storage is unavailable. */ }
+  localStorage.removeItem('auramc-store-cart');
+  localStorage.removeItem('auramc-store-name');
+} catch {}
 
-function persistCart() {
-  try { localStorage.setItem('auramc-store-cart', JSON.stringify(cart)); } catch {}
-  updateCartCount();
+function buyNow(product) {
+  if (product.checkoutUrl) {
+    location.href = product.checkoutUrl;
+    return;
+  }
+  document.querySelector('#dialog-label').textContent = 'KØB NU';
+  document.querySelector('#dialog-title').textContent = `Køb ${product.name}`;
+  const body = document.querySelector('#dialog-body');
+  const message = document.createElement('p');
+  message.textContent = 'Salget er ikke åbnet endnu. Du kan købe produktet her, når pris og betalingslink er klar.';
+  body.replaceChildren(message);
+  dialog.showModal();
 }
-function updateCartCount() {
-  document.querySelector('.cart-count').textContent = cart.reduce((total, item) => total + item.quantity, 0);
-}
-function notify(message) {
-  toast.textContent = message;
-  toast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
-}
-function addToCart(product, button) {
-  const item = cart.find(item => item.id === product.id);
-  if (item?.quantity === 99) { notify('Du kan højst vælge 99 af samme produkt.'); return; }
-  if (item) item.quantity += 1;
-  else cart.push({ id: product.id, quantity: 1 });
-  persistCart();
-  notify(`${product.name} er tilføjet til din foreløbige kurv.`);
-  button.classList.remove('added');
-  requestAnimationFrame(() => button.classList.add('added'));
-}
+
 function productInfo(product) {
   document.querySelector('#dialog-label').textContent = categories[product.category].name;
   document.querySelector('#dialog-title').textContent = product.name;
@@ -96,66 +74,20 @@ function renderCategory(category) {
     card.className = `product-card product-${category}`;
     card.style.setProperty('--product-hue', `${[272, 210, 292, 156, 330, 38, 185][index % 7]}`);
     card.style.setProperty('--card-delay', `${index * 45}ms`);
-    card.innerHTML = `<div class="product-art" aria-hidden="true"><span class="product-emblem">${shopIcon(config.icon)}</span><span class="product-art-number">${category === 'keys' ? `${product.number}x` : ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][index]}</span></div><div class="product-copy"><span class="product-state">${category === 'ranks' ? 'Under udvikling' : 'Kommer snart'}</span><h3>${product.name}</h3><p>${product.description}</p><div class="product-price">Pris kommer</div><div class="product-actions"><button class="product-info" aria-label="Information om ${product.name}">ⓘ &nbsp; Info</button><button class="primary product-add" aria-label="Tilføj ${product.name} til kurv">${shopIcon('bag')} Tilføj</button></div></div>`;
+    card.innerHTML = `<div class="product-art" aria-hidden="true"><span class="product-emblem">${shopIcon(config.icon)}</span><span class="product-art-number">${category === 'keys' ? `${product.number}x` : ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][index]}</span></div><div class="product-copy"><span class="product-state">${category === 'ranks' ? 'Under udvikling' : 'Kommer snart'}</span><h3>${product.name}</h3><p>${product.description}</p><div class="product-price">Pris kommer</div><div class="product-actions"><button class="product-info" aria-label="Information om ${product.name}">ⓘ &nbsp; Info</button><button class="primary product-buy" aria-label="Køb nu: ${product.name}">${shopIcon('bag')} KØB NU</button></div></div>`;
     card.querySelector('.product-info').addEventListener('click', () => productInfo(product));
-    card.querySelector('.product-add').addEventListener('click', event => addToCart(product, event.currentTarget));
+    card.querySelector('.product-buy').addEventListener('click', () => buyNow(product));
     grid.append(card);
   });
 }
-function renderCart() {
-  const container = document.querySelector('#cart-items');
-  container.replaceChildren();
-  const name = nameInput.value.trim();
-  document.querySelector('#cart-account').textContent = /^[A-Za-z0-9_]{3,16}$/.test(name) ? `Minecraft-konto: ${name}` : 'Minecraft-konto er ikke valgt endnu.';
-  if (!cart.length) {
-    const empty = document.createElement('p');
-    empty.className = 'empty-cart';
-    empty.textContent = 'Din kurv er tom. Udforsk kategorierne, og tilføj et produkt.';
-    container.append(empty);
-  }
-  cart.forEach(item => {
-    const product = productsById.get(item.id);
-    const row = document.createElement('div');
-    row.className = 'cart-row';
-    row.innerHTML = `<div class="cart-product"><strong>${product.name}</strong><span>Pris kommer${product.category === 'keys' ? ` · ${product.number} ${product.number === 1 ? 'key' : 'keys'} pr. pakke` : ''}</span></div><div class="quantity-controls"><button data-delta="-1" aria-label="Fjern én ${product.name}">−</button><span aria-label="Antal">${item.quantity}</span><button data-delta="1" aria-label="Tilføj én ${product.name}" ${item.quantity >= 99 ? 'disabled' : ''}>+</button></div><button class="remove-item" aria-label="Fjern ${product.name} fra kurven">×</button>`;
-    row.querySelectorAll('[data-delta]').forEach(button => button.addEventListener('click', () => {
-      item.quantity += Number(button.dataset.delta);
-      if (item.quantity <= 0) cart = cart.filter(entry => entry.id !== item.id);
-      persistCart(); renderCart();
-    }));
-    row.querySelector('.remove-item').addEventListener('click', () => { cart = cart.filter(entry => entry.id !== item.id); persistCart(); renderCart(); });
-    container.append(row);
-  });
-  document.querySelector('.clear-cart').hidden = !cart.length;
-  document.querySelector('.cart-summary').hidden = !cart.length;
-}
-nameInput.addEventListener('input', () => {
-  const name = nameInput.value.trim();
-  const valid = /^[A-Za-z0-9_]{3,16}$/.test(name);
-  nameInput.setAttribute('aria-invalid', String(Boolean(name) && !valid));
-  feedback.textContent = !name ? '' : valid ? 'Navnet er valgt. Gemmes kun i din browser.' : 'Brug 3–16 bogstaver, tal eller understregning.';
-  try {
-    if (valid) localStorage.setItem('auramc-store-name', name);
-    else localStorage.removeItem('auramc-store-name');
-  } catch {}
-});
+
 document.querySelectorAll('[data-icon]').forEach(element => element.innerHTML = shopIcon(element.dataset.icon));
 document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
   renderCategory(button.dataset.category);
   history.replaceState(null, '', `#${selectedCategory}`);
 }));
-document.querySelectorAll('.sidebar .nav-item').forEach(item => item.classList.toggle('active', item.getAttribute('href') === 'shop.html'));
-document.querySelector('.cart-toggle').addEventListener('click', () => { renderCart(); cartDialog.showModal(); });
-document.querySelector('.cart-close').addEventListener('click', () => cartDialog.close());
-cartDialog.addEventListener('click', event => {
-  if (event.target !== cartDialog) return;
-  const rect = cartDialog.getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) cartDialog.close();
-});
-document.querySelector('.clear-cart').addEventListener('click', () => { cart = []; persistCart(); renderCart(); });
 window.addEventListener('hashchange', () => {
   const category = location.hash.slice(1);
   if (categories[category]) renderCategory(category);
 });
-updateCartCount();
 renderCategory(categories[location.hash.slice(1)] ? location.hash.slice(1) : 'ranks');
