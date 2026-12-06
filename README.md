@@ -24,3 +24,11 @@ Domænet tilføjes til sidst. Der er derfor ingen CNAME-fil endnu.
 - assets/aura-world.png: original AI-genereret illustration.
 
 Nyheder er foreløbige. Butik, Discord, serverversion og eventuel Bedrock-understøttelse skal oplyses før endelig lancering.
+
+## Sidemenu og effekter
+
+Fast venstremenu med egen scrolling og sammenfoldning på computer. På mobil åbnes menuen fra knappen øverst til venstre. Layoutet bruger mørkegrå flader og lilla accenter uden baggrundsbilleder.
+
+Hoverglød, klikbølger, fold-ud-menuer, dialoger og svævende CSS-elementer respekterer systemets indstilling for reduceret bevægelse.
+
+Wheel of Names fungerer lokalt i browseren. Bans, support tickets, regler, staff, spilletid, itempriser, anmeldelser, appeals og ansøgninger har informationsdialoger; serverdata og indsendelser er endnu ikke integreret.
