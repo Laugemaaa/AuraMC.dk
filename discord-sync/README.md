@@ -18,7 +18,7 @@ AuraMCs server-ID **1567266540351524915** er allerede sat ind i `discord-sync/co
 
 Rollerne er allerede indsat i den ønskede rækkefølge:
 
-- Staff: Ejer, H-Admin, Admin, Mod, Hjælper, Bygger.
+- Staff: Ejer, H-Admin, Admin, Moderator, Hjælper, Bygger.
 - Vagter: Direktør, Inspektør, Officer, C-Vagt.
 
 Navnene matches uden hensyn til store/små bogstaver, men ellers præcist. Hvis en rolle har emoji, ekstra tekst eller et navn der findes flere gange, skal dens ID tilføjes. Eksempel:
