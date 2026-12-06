@@ -136,3 +136,10 @@ body.sidebar-collapsed { --sidebar: 80px; }.sidebar-collapsed .side-logo, .sideb
 @media (max-width: 1150px) { .hero-logo { width: min(100%, 280px); } }
 @media (max-width: 820px) { .sidebar-brand { padding-block: 14px; } }
 @media (max-width: 560px) { .aura-art { height: 310px; }.hero-logo { width: 285px; max-width: 100%; } }
+
+/* Sponsor artwork retains Plexhost's original brand colors. */
+.sponsor-preview { padding: 35px 30px 55px; }
+.sponsor-preview::before { display: none; }
+.sponsor-logo { display: block; width: 100%; max-width: 360px; height: auto; object-fit: contain; transition: transform .3s ease; }
+.sponsor-preview:hover .sponsor-logo { transform: scale(1.035); }
+@media (max-width: 560px) { .sponsor-preview { min-height: 210px; padding-inline: 25px; } }
