@@ -74,3 +74,9 @@ Den lokale standardtilstand kontakter ikke Discord. Et live test-run kræver var
 - GitHub Secrets: https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
 - GitHub Pages-workflow: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 - Planlagte jobs og begrænsninger: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+
+## Nuværende rollekobling
+
+Ejer og Admin er koblet via deres konkrete Discord-ID'er. De øvrige otte roller står som optional, fordi de endnu ikke findes på Discord-serveren. De tages automatisk med, når de oprettes med de konfigurerede navne (et indledende │ accepteres). Rolle-ID'er kan også indsættes manuelt. Generiske roller som Staff, Vagtledelse, Vagt og Admin Tilladelse giver ikke i sig selv en placering i oversigten.
+
+Det manuelle workflow **Check Discord role names and IDs** kan bruges ved fejlfinding. Det viser kun rollenavne og rolle-ID'er, ingen tokens eller medlemsdata.

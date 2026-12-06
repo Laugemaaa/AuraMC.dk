@@ -6,22 +6,28 @@
       "title": "Staff",
       "roles": [
         {
-          "name": "Ejer"
+          "name": "Ejer",
+          "id": "1577617160887341106"
         },
         {
-          "name": "H-Admin"
+          "name": "H-Admin",
+          "optional": true
         },
         {
-          "name": "Admin"
+          "name": "Admin",
+          "id": "1577798710656499875"
         },
         {
-          "name": "Mod"
+          "name": "Mod",
+          "optional": true
         },
         {
-          "name": "Hjælper"
+          "name": "Hjælper",
+          "optional": true
         },
         {
-          "name": "Bygger"
+          "name": "Bygger",
+          "optional": true
         }
       ]
     },
@@ -30,16 +36,20 @@
       "title": "Vagter",
       "roles": [
         {
-          "name": "Direktør"
+          "name": "Direktør",
+          "optional": true
         },
         {
-          "name": "Inspektør"
+          "name": "Inspektør",
+          "optional": true
         },
         {
-          "name": "Officer"
+          "name": "Officer",
+          "optional": true
         },
         {
-          "name": "C-Vagt"
+          "name": "C-Vagt",
+          "optional": true
         }
       ]
     }

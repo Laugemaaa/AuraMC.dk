@@ -77,3 +77,19 @@ test('everyone is never accepted as a staff role', () => {
   unsafe.groups[0].roles = [{ name: '@everyone', id: guildId }];
   assert.throws(() => resolveRoles(unsafe, [{ id: guildId, name: '@everyone' }]), /@everyone/);
 });
+
+test('optional roles wait for creation while existing roles still synchronize', () => {
+  const optional = structuredClone(config);
+  optional.groups[0].roles[1].optional = true;
+  const available = roles.filter(role => role.id !== helper).map(role => ({ ...role, name: `│ ${role.name}` }));
+  const groups = resolveRoles(optional, available);
+  assert.equal(groups[0].roles[1].id, null);
+  assert.equal(publicRoster(groups, [member('623456789012345678', [owner])], guildId).groups[0].members.length, 1);
+  const later = resolveRoles(optional, roles);
+  assert.equal(later[0].roles[1].id, helper);
+});
+test('optional names never resolve ambiguous matches', () => {
+  const optional = structuredClone(config);
+  optional.groups[0].roles[0].optional = true;
+  assert.throws(() => resolveRoles(optional, [...roles, { id: '523456789012345678', name: '│ Ejer' }]), /entydigt/);
+});

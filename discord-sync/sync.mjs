@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const snowflake = value => typeof value === 'string' && /^\d{17,20}$/.test(value);
-const normalized = value => value.normalize('NFKC').trim().toLocaleLowerCase('da-DK');
+const normalized = value => value.normalize('NFKC').trim().replace(/^│\s*/, '').toLocaleLowerCase('da-DK');
 
 export function validateConfig(config, requireGuild = true) {
   if (requireGuild && !snowflake(config.guildId)) throw new Error('Tilføj et gyldigt Discord-server-ID i discord-sync/config.json.');
@@ -29,6 +29,9 @@ export function resolveRoles(config, discordRoles) {
     title: group.title,
     roles: group.roles.map(role => {
       const matches = discordRoles.filter(candidate => role.id ? candidate.id === role.id : normalized(candidate.name) === normalized(role.name));
+      if (matches.length === 0 && role.optional === true && !role.id) {
+        return { id: null, name: role.name };
+      }
       if (matches.length !== 1) throw new Error(`Rollen "${role.name}" findes ikke entydigt. Tilføj dens Discord-rolle-ID i config.json.`);
       if (matches[0].id === config.guildId) throw new Error('@everyone kan ikke bruges som staffrolle.');
       return { id: matches[0].id, name: role.name };
@@ -126,6 +129,8 @@ export async function generateRoster(config, { enabled = false, token = '', requ
   const roles = await request(`/guilds/${config.guildId}/roles`, token);
   if (!Array.isArray(roles)) throw new Error('Discord returnerede et ugyldigt rolleformat.');
   const groups = resolveRoles(config, roles);
+  const pending = groups.flatMap(group => group.roles.filter(role => !role.id).map(role => role.name));
+  if (pending.length) console.warn(`Roller som endnu ikke er oprettet: ${pending.join(', ')}.`);
   const members = await fetchMembers(config.guildId, token, request);
   return publicRoster(groups, members, config.guildId);
 }
