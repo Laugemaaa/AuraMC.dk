@@ -15,6 +15,17 @@ function validRoster(data) {
       && group.roles.every(role => typeof role.name === 'string')
       && group.members.every(member => typeof member.name === 'string' && typeof member.role === 'string'));
 }
+function applyRoleColors(element, role) {
+  const valid = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+  const primary = valid(role.color) ? role.color : '#969aa7';
+  const secondary = valid(role.secondaryColor) ? role.secondaryColor : primary;
+  const tertiary = valid(role.tertiaryColor) ? role.tertiaryColor : secondary;
+  element.style.setProperty('--role-color', primary);
+  element.style.setProperty('--role-end', secondary);
+  element.style.setProperty('--role-third', tertiary);
+  element.classList.toggle('discord-colored', valid(role.color));
+}
+
 function renderTeam(data) {
   for (const group of data.groups) {
     const section = document.querySelector(`#${group.id}`);
@@ -22,6 +33,7 @@ function renderTeam(data) {
     for (const role of group.roles) {
       const chip = document.createElement('span');
       chip.textContent = role.name;
+      applyRoleColors(chip, role);
       section.querySelector('.role-chips').append(chip);
     }
     section.querySelectorAll('.role-group, .team-empty').forEach(element => element.remove());
@@ -37,6 +49,7 @@ function renderTeam(data) {
       if (!members.length) continue;
       const roleSection = document.createElement('section');
       roleSection.className = 'role-group';
+      applyRoleColors(roleSection, role);
       const title = document.createElement('h3');
       title.textContent = role.name;
       const grid = document.createElement('div');

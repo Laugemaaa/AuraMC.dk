@@ -23,3 +23,44 @@
 .team-contact strong { font-size: 15px; color: #d3bae9; }
 @media (max-width: 1050px) { .team-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) { .team-section { padding: 23px; }.team-heading { gap: 13px; }.team-heading h2 { font-size: 30px; }.team-status { font-size: 12px; }.role-chips { gap: 6px; }.role-chips span { font-size: 11px; padding: 5px 8px; }.team-member { padding: 20px 10px; }.team-member h4 { font-size: 13px; }.team-grid { gap: 11px; } }
+/* Role accents are synced from Discord. Unassigned colors use a neutral fallback. */
+.role-chips span, .role-group {
+  --role-color: #969aa7;
+  --role-end: var(--role-color);
+  --role-third: var(--role-end);
+  --role-gradient: linear-gradient(115deg, var(--role-color), var(--role-end), var(--role-third));
+}
+.role-chips { gap: 10px; }
+.role-chips span {
+  position: relative; display: inline-flex; align-items: center; gap: 9px;
+  padding: 8px 13px; font-size: 13px; font-weight: 600; letter-spacing: .2px;
+  color: color-mix(in srgb, var(--role-color) 58%, white);
+  background: color-mix(in srgb, var(--role-color) 11%, #1d1b21);
+  border: 1px solid color-mix(in srgb, var(--role-color) 38%, transparent);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--role-color) 12%, transparent);
+  transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.role-chips span::before {
+  content: ''; width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg);
+  background: var(--role-gradient); box-shadow: 0 0 9px color-mix(in srgb, var(--role-color) 45%, transparent);
+}
+.role-chips span:hover {
+  transform: translateY(-3px); border-color: var(--role-color);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--role-color) 12%, transparent);
+}
+.role-group>h3 { display: flex; align-items: center; gap: 11px; color: color-mix(in srgb, var(--role-color) 70%, white); }
+.role-group>h3::before { content: ''; width: 5px; height: 21px; border-radius: 3px; background: var(--role-gradient); }
+.team-member {
+  position: relative; overflow: hidden; padding: 30px 18px 26px;
+  border-color: color-mix(in srgb, var(--role-color) 22%, transparent);
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--role-color) 15%, transparent), transparent 70%), #1b191f;
+  transition: transform .3s, border-color .3s, box-shadow .3s;
+}
+.team-member::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--role-gradient); }
+.team-member:hover {
+  transform: translateY(-6px); border-color: color-mix(in srgb, var(--role-color) 65%, transparent);
+  box-shadow: 0 12px 30px #0004, 0 0 24px color-mix(in srgb, var(--role-color) 9%, transparent);
+}
+.member-avatar { outline: 2px solid color-mix(in srgb, var(--role-color) 65%, transparent); outline-offset: 4px; background: color-mix(in srgb, var(--role-color) 25%, #241d2c); margin-bottom: 22px; box-shadow: 0 0 25px color-mix(in srgb, var(--role-color) 18%, transparent); }
+.member-role { font-size: 12px; font-weight: 600; padding: 5px 12px; color: color-mix(in srgb, var(--role-color) 58%, white); border-color: color-mix(in srgb, var(--role-color) 38%, transparent); background: color-mix(in srgb, var(--role-color) 12%, #211c27); }
+@media (max-width: 560px) { .role-chips { gap: 8px; }.role-chips span { padding: 7px 10px; font-size: 12px; }.team-member { padding: 26px 12px 22px; } }

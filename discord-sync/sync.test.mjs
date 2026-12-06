@@ -93,3 +93,14 @@ test('optional names never resolve ambiguous matches', () => {
   optional.groups[0].roles[0].optional = true;
   assert.throws(() => resolveRoles(optional, [...roles, { id: '523456789012345678', name: '│ Ejer' }]), /entydigt/);
 });
+
+test('Discord colors are exported, including enhanced gradients and legacy fallback', async () => {
+  const { roleColors } = await import('./sync.mjs');
+  assert.deepEqual(roleColors({ colors: { primary_color: 0xff3355, secondary_color: 0x2244ff, tertiary_color: 0x11aaff } }), { color: '#ff3355', secondaryColor: '#2244ff', tertiaryColor: '#11aaff' });
+  assert.equal(roleColors({ color: 0x0000ff }).color, '#0000ff');
+  assert.equal(roleColors({ color: 0xff0000, colors: { primary_color: 0 } }).color, null);
+  assert.equal(roleColors({ color: -1 }).color, null);
+  const colored = roles.map(role => ({ ...role, colors: { primary_color: 0x3498db, secondary_color: null, tertiary_color: null } }));
+  const snapshot = publicRoster(resolveRoles(config, colored), [member('623456789012345678', [owner])], guildId);
+  assert.equal(snapshot.groups[0].roles[0].color, '#3498db');
+});

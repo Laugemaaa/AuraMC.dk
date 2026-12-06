@@ -80,3 +80,7 @@ Den lokale standardtilstand kontakter ikke Discord. Et live test-run kræver var
 Ejer og Admin er koblet via deres konkrete Discord-ID'er. De øvrige otte roller står som optional, fordi de endnu ikke findes på Discord-serveren. De tages automatisk med, når de oprettes med de konfigurerede navne (et indledende │ accepteres). Rolle-ID'er kan også indsættes manuelt. Generiske roller som Staff, Vagtledelse, Vagt og Admin Tilladelse giver ikke i sig selv en placering i oversigten.
 
 Det manuelle workflow **Check Discord role names and IDs** kan bruges ved fejlfinding. Det viser kun rollenavne og rolle-ID'er, ingen tokens eller medlemsdata.
+
+## Rollefarver
+
+Synkroniseringen medtager Discord-rollens primære farve og eventuelle sekundære/tertiære farver. De bruges på rollemærker, profilkort og avatarernes kanter. Teksten lysnes for at være læselig på den mørke baggrund; farveaccenterne beholder Discord-farverne. Roller uden tildelt farve eller roller, der endnu ikke findes, vises neutralt.

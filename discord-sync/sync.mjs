@@ -22,6 +22,16 @@ export function validateConfig(config, requireGuild = true) {
   return config;
 }
 
+export function roleColors(role) {
+  const hex = value => Number.isInteger(value) && value > 0 && value <= 0xffffff
+    ? `#${value.toString(16).padStart(6, '0')}` : null;
+  return {
+    color: hex(role.colors?.primary_color ?? role.color),
+    secondaryColor: hex(role.colors?.secondary_color),
+    tertiaryColor: hex(role.colors?.tertiary_color)
+  };
+}
+
 export function resolveRoles(config, discordRoles) {
   validateConfig(config);
   return config.groups.map(group => ({
@@ -30,11 +40,11 @@ export function resolveRoles(config, discordRoles) {
     roles: group.roles.map(role => {
       const matches = discordRoles.filter(candidate => role.id ? candidate.id === role.id : normalized(candidate.name) === normalized(role.name));
       if (matches.length === 0 && role.optional === true && !role.id) {
-        return { id: null, name: role.name };
+        return { id: null, name: role.name, color: null, secondaryColor: null, tertiaryColor: null };
       }
       if (matches.length !== 1) throw new Error(`Rollen "${role.name}" findes ikke entydigt. Tilføj dens Discord-rolle-ID i config.json.`);
       if (matches[0].id === config.guildId) throw new Error('@everyone kan ikke bruges som staffrolle.');
-      return { id: matches[0].id, name: role.name };
+      return { id: matches[0].id, name: role.name, ...roleColors(matches[0]) };
     })
   }));
 }
@@ -70,14 +80,14 @@ export function publicRoster(groups, members, guildId, updatedAt = new Date().to
         });
       }
       visible.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'da'));
-      return { id: group.id, title: group.title, roles: group.roles.map(role => ({ name: role.name })), members: visible.map(({ order, ...member }) => member) };
+      return { id: group.id, title: group.title, roles: group.roles.map(role => ({ name: role.name, color: role.color || null, secondaryColor: role.secondaryColor || null, tertiaryColor: role.tertiaryColor || null })), members: visible.map(({ order, ...member }) => member) };
     })
   };
 }
 
 export function unconfiguredRoster(config) {
   validateConfig(config, false);
-  return { version: 1, configured: false, updatedAt: null, groups: config.groups.map(group => ({ id: group.id, title: group.title, roles: group.roles.map(role => ({ name: role.name })), members: [] })) };
+  return { version: 1, configured: false, updatedAt: null, groups: config.groups.map(group => ({ id: group.id, title: group.title, roles: group.roles.map(role => ({ name: role.name, color: null, secondaryColor: null, tertiaryColor: null })), members: [] })) };
 }
 
 export async function discordRequest(path, token, fetcher = fetch) {
