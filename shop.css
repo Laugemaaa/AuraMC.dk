@@ -48,13 +48,15 @@
 /* Category browsing with a direct purchase action per product. */
 @media (max-width: 1000px) { .shop-filters { display: block; }.category-menu { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; }.category { gap: 7px; padding-inline: 8px; }.shop-help { margin-top: 12px; } }
 
-/* Small-palette pixel artwork with crisp edges and no artificial glow. */
+/* Illustrated shop assets matching the approved ink-and-brush style. */
 .product-art { height: 205px; background: #19181d; }
 .product-art:before { border-radius: 0; opacity: .25; width: 125px; height: 125px; }
 .product-art:after { display: none; }
-.product-illustration { position: relative; z-index: 1; width: 144px; height: 144px; image-rendering: pixelated; object-fit: contain; transition: transform .2s steps(3); }
+.product-illustration { position: relative; z-index: 1; width: 94%; height: 94%; object-fit: contain; transition: transform .3s ease; }
 .product-card:hover .product-illustration { transform: translateY(-6px); }
 .product-art-number { z-index: 2; color: hsl(var(--product-hue) 65% 80% / .65); }
-@media (min-width: 1700px) { .product-art { height: 245px; }.product-illustration { width: 176px; height: 176px; } }
-@media (max-width: 560px) { .product-art { height: 150px; }.product-illustration { width: 112px; height: 112px; } }
+@media (min-width: 1700px) { .product-art { height: 245px; }.product-illustration { width: 94%; height: 94%; } }
+@media (max-width: 560px) { .product-art { height: 150px; }.product-illustration { width: 96%; height: 96%; } }
 @media (prefers-reduced-motion: reduce) { .product-illustration { transition: none; }.product-card:hover .product-illustration { transform: none; } }
+/* The approved first crown has wider transparent margins than the other icons. */
+.product-ranks:first-child .product-illustration { width: 136%; height: 136%; max-width: none; flex-shrink: 0; }
