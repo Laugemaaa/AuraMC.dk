@@ -131,17 +131,6 @@ document.querySelectorAll('.news-card').forEach(card => {
     card.style.setProperty('--my', `${event.clientY - rect.top}px`);
   });
 });
-if ('IntersectionObserver' in window && !reducedMotion.matches) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('reveal');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: .12 });
-  document.querySelectorAll('.news-card, .welcome, .join-panel, .support').forEach(element => observer.observe(element));
-}
-
 // Opening an icon-only menu group restores its labels and submenu.
 document.querySelectorAll('.nav-group summary').forEach(summary => {
   summary.addEventListener('click', () => {
