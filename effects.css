@@ -37,3 +37,26 @@ dialog::backdrop { backdrop-filter: blur(7px); }
 @media (max-width: 560px) { .aura-particles span:nth-child(even) { display: none; }.back-to-top { width: 38px; height: 38px; right: 14px; bottom: 14px; } }
 @media (hover: none) { .fx-panel::after { display: none; }.aura-art { transform: none; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation: none !important; transition: none !important; }.aura-art { transform: none; }.aura-particles { display: none; }.primary::after { display: none; } }
+
+/* A fixed atmosphere, independent of the content's scrolling speed. */
+body { isolation: isolate; }
+.aura-atmosphere { position: fixed; inset: 0 0 0 var(--sidebar); z-index: -1; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse at 85% 12%,#62369522,transparent 55%),radial-gradient(ellipse at 10% 85%,#364b7020,transparent 50%); }
+.aurora-band { position: absolute; width: 130%; height: 70%; left: -15%; top: -10%; border-radius: 50%; filter: blur(35px); opacity: .65; background: radial-gradient(ellipse at 50% 50%,#a25fe538,transparent 65%); animation: aurora-drift 19s ease-in-out infinite alternate; }
+.aurora-two { top: 50%; left: 10%; background: radial-gradient(ellipse at center,#7765bc30,#3e8b9b14 35%,transparent 65%); animation-duration: 25s; animation-delay: -9s; }
+.aurora-grid { position: absolute; left: -30%; right: -30%; bottom: -27%; height: 75%; opacity: .28; background-image: linear-gradient(#aa7be526 1px,transparent 1px),linear-gradient(90deg,#aa7be526 1px,transparent 1px); background-size: 64px 64px; transform: perspective(500px) rotateX(58deg) translateY(var(--scroll-drift,0px)); transform-origin: center top; mask-image: linear-gradient(transparent,#0008 40%,transparent 90%); }
+.constellation-field { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero { background: transparent; }
+.hero::before { background: radial-gradient(ellipse at 75% 35%,#9f63e32a,transparent 65%),radial-gradient(ellipse at 25% 80%,#6a4fb71a,transparent 60%); }
+.hero-intro { translate: 0 var(--intro-lift,0px); }
+.hero .aura-art { translate: 0 var(--hero-lift,0px); }
+.community { background: #1d1c21d9; }
+.effects-toggle { position: fixed; right: 23px; bottom: 76px; z-index: 79; border: 1px solid #b68bdf32; border-radius: 7px; padding: 6px 10px; background: #211b2bea; color: #bca5d2; font-size: 10px; }
+.effects-toggle[hidden] { display: none; }
+.effects-toggle:hover { color: #ead9fc; border-color: #bf90f280; }
+.effects-paused .aurora-band,.effects-paused .aura-particles span,.effects-paused .hero::before,.effects-paused .hero-logo,.effects-paused .floating-shard,.effects-paused .primary::after { animation-play-state: paused !important; }
+.effects-paused .aura-particles,.effects-paused .constellation-field { visibility: hidden; }
+.effects-paused .hero-intro,.effects-paused .hero .aura-art { translate: none; }
+.effects-paused .aura-art { transform: none; }
+@keyframes aurora-drift { from { transform: translate3d(-9%,-7%,0) rotate(-17deg) scale(1); } to { transform: translate3d(12%,14%,0) rotate(14deg) scale(1.25); } }
+@media (max-width: 560px) { .aurora-band { filter: blur(22px); opacity: .45; }.aurora-grid { opacity: .16; }.effects-toggle { right: 14px; bottom: 62px; font-size: 9px; }.hero-intro,.hero .aura-art { translate: none; } }
+@media (prefers-reduced-motion: reduce) { .aurora-band { animation: none; }.aurora-grid { transform: perspective(500px) rotateX(58deg); }.constellation-field { display: none; }.hero-intro,.hero .aura-art { translate: none; } }
