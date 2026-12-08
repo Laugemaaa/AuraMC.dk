@@ -21,10 +21,7 @@ async function copyIP(event) {
 }
 
 const content = {
-  welcome: ['Velkommen', 'Et nyt eventyr. En helt ny aura.', 'Velkommen til AuraMC.dk! Tag dine venner med, og begynd jeres næste Minecraft-eventyr. Her samler vi nyheder og information fra serveren.'],
   community: ['Fællesskab', 'De bedste eventyr deles med venner', 'Inviter dine venner med på AuraMC.dk. Du finder fællesskabet på vores Discord.'],
-  updates: ['Opdateringer', 'Der er mere på vej', 'Her kommer serverens næste opdateringer. Dette nyhedsfelt er foreløbigt.'],
-  news: ['Nyheder', 'Nyt fra AuraMC', 'Nyhederne på forsiden er foreløbige introduktionstekster. De kan erstattes med serverens officielle udmeldinger.'],
   bans: ['Moderation', 'Bans', 'Banoversigten er endnu ikke koblet til serveren. Når integrationen er klar, kan denne oversigt vise de relevante moderationer.'],
   suggestions: ['Fællesskab', 'Forslag', 'Har du en idé til AuraMC? Forslagsfunktionen får plads her. Der er endnu ikke en tilknyttet kanal til at sende eller gemme forslag.'],
   youtube: ['Ansøgninger', 'YouTube Ansøgninger', 'Vil du skabe indhold fra AuraMC? Her kommer information om YouTube-rollen og ansøgning. Krav og ansøgningslink er endnu ikke tilføjet.'],
