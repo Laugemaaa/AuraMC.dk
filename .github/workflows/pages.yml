@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: '24'
       - name: Test Discord filtering and privacy
-        run: node --test discord-sync/sync.test.mjs
+        run: node --test discord-sync/sync.test.mjs tests/wheel.test.mjs
       - name: Fetch selected Discord members
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}

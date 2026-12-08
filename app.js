@@ -5,7 +5,6 @@ const dialog = document.querySelector('dialog');
 const menu = document.querySelector('.mobile-menu');
 const sidebarToggle = document.querySelector('.sidebar-toggle');
 let toastTimer;
-let spinTimer;
 
 async function copyIP(event) {
   const button = event.currentTarget;
@@ -28,14 +27,9 @@ const content = {
   news: ['Nyheder', 'Nyt fra AuraMC', 'Nyhederne på forsiden er foreløbige introduktionstekster. De kan erstattes med serverens officielle udmeldinger.'],
   bans: ['Moderation', 'Bans', 'Banoversigten er endnu ikke koblet til serveren. Når integrationen er klar, kan denne oversigt vise de relevante moderationer.'],
   suggestions: ['Fællesskab', 'Forslag', 'Har du en idé til AuraMC? Forslagsfunktionen får plads her. Der er endnu ikke en tilknyttet kanal til at sende eller gemme forslag.'],
-  time: ['Spillerstatistik', 'Online Tid', 'Statistikken er endnu ikke forbundet til Minecraft-serveren. Derfor vises der ingen spillertider eller ranglister endnu.'],
-  prices: ['Økonomi', 'Item Priser', 'Her kommer serverens vejledende itempriser. Priser og kategorier tilføjes, når de er fastlagt for AuraMC.'],
-  reports: ['Spiller', 'Anmeld en spiller', 'Anmeldelsessystemet er endnu ikke tilknyttet. Når det er klar, vil du kunne indsende spillerens navn, tidspunkt og dokumentation. Indtil da skal du bruge serverens eksisterende kontaktvej til staff.'],
-  appeals: ['Spiller', 'Straf Appeals', 'Har du fået en straf, du vil klage over? Den officielle klagekanal er endnu ikke tilknyttet hjemmesiden. Kontakt staff via serverens eksisterende kontaktvej.'],
   youtube: ['Ansøgninger', 'YouTube Ansøgninger', 'Vil du skabe indhold fra AuraMC? Her kommer information om YouTube-rollen og ansøgning. Krav og ansøgningslink er endnu ikke tilføjet.'],
   helper: ['Ansøgninger', 'Hjælper Ansøgninger', 'Vil du hjælpe andre spillere og bidrage til fællesskabet? Her kommer krav og ansøgningslink til hjælperrollen. Ansøgninger kan endnu ikke indsendes på hjemmesiden.'],
   builder: ['Ansøgninger', 'Bygger Ansøgninger', 'Vil du være med til at bygge AuraMC? Her kommer information om byggerrollen og muligheden for at vise dine builds. Krav og ansøgningslink er endnu ikke tilføjet.'],
-  wheel: ['Værktøjer', 'Wheel of Names', 'Skriv et navn på hver linje, og træk en tilfældig vinder. Navnene behandles kun i din browser.']
 };
 
 function closeMobileMenu() {
@@ -54,7 +48,6 @@ function showInfo(key) {
   const p = document.createElement('p');
   p.textContent = body;
   container.append(p);
-  if (key === 'wheel') buildWheel(container);
   closeMobileMenu();
   if (key === 'community') {
     const link = document.createElement('a');
@@ -68,57 +61,6 @@ function showInfo(key) {
   dialog.showModal();
 }
 
-function buildWheel(container) {
-  const label = document.createElement('label');
-  label.htmlFor = 'wheel-names';
-  label.textContent = 'Deltagere · ét navn pr. linje';
-  const textarea = document.createElement('textarea');
-  textarea.id = 'wheel-names';
-  textarea.placeholder = 'Skriv navnene her…';
-  textarea.maxLength = 10000;
-  const result = document.createElement('div');
-  result.className = 'wheel-result';
-  result.textContent = 'Hvem bliver det?';
-  result.setAttribute('role', 'status');
-  result.setAttribute('aria-live', 'polite');
-  const spin = document.createElement('button');
-  spin.className = 'primary wheel-spin';
-  spin.textContent = 'Træk et navn';
-  spin.addEventListener('click', () => {
-    const names = textarea.value.split('\n').map(n => n.trim()).filter(Boolean);
-    if (!names.length) {
-      result.textContent = 'Tilføj et navn først';
-      textarea.focus();
-      return;
-    }
-    const randomIndex = () => {
-      const limit = Math.floor(4294967296 / names.length) * names.length;
-      const value = new Uint32Array(1);
-      do { crypto.getRandomValues(value); } while (value[0] >= limit);
-      return value[0] % names.length;
-    };
-    const winner = names[randomIndex()];
-    spin.disabled = true;
-    textarea.disabled = true;
-    result.setAttribute('aria-live', 'off');
-    let ticks = 0;
-    const finish = () => {
-      result.setAttribute('aria-live', 'polite');
-      result.textContent = winner;
-      spin.disabled = false;
-      textarea.disabled = false;
-      spin.textContent = 'Træk igen';
-      if (!reducedMotion.matches) result.animate([{ transform: 'scale(.9)', opacity: .4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' });
-    };
-    if (reducedMotion.matches) { finish(); return; }
-    spinTimer = setInterval(() => {
-      result.textContent = names[randomIndex()];
-      if (++ticks >= 18) { clearInterval(spinTimer); finish(); }
-    }, 75);
-  });
-  container.append(label, textarea, result, spin);
-}
-
 document.querySelectorAll('.copy').forEach(button => button.addEventListener('click', copyIP));
 document.querySelectorAll('[data-info]').forEach(button => button.addEventListener('click', () => showInfo(button.dataset.info)));
 document.querySelectorAll('[data-play]').forEach(button => button.addEventListener('click', () => {
@@ -128,7 +70,6 @@ document.querySelectorAll('[data-play]').forEach(button => button.addEventListen
   closeMobileMenu();
 }));
 document.querySelector('.close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => clearInterval(spinTimer));
 dialog.addEventListener('click', event => {
   if (event.target !== dialog) return;
   const rect = dialog.getBoundingClientRect();
