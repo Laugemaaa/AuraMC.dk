@@ -1,80 +1,7 @@
 (() => {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  let manuallyPaused = false;
-  try { manuallyPaused = localStorage.getItem('auramc-effects-paused') === 'true'; } catch {}
-  const canMove = () => !motion.matches && !manuallyPaused;
-  function setupJoinBackground(section) {
-    const atmosphere = document.createElement('div'); atmosphere.className = 'aura-atmosphere'; atmosphere.setAttribute('aria-hidden', 'true');
-    atmosphere.innerHTML = '<div class="aurora-band aurora-one"></div><div class="aurora-band aurora-two"></div><div class="aurora-grid"></div><canvas class="constellation-field"></canvas>';
-    section.prepend(atmosphere);
-    const pause = document.createElement('button'); pause.className = 'effects-toggle'; pause.type = 'button'; section.append(pause);
-    function syncMotion() {
-      document.body.classList.toggle('effects-paused', !canMove());
-      pause.hidden = motion.matches;
-      pause.textContent = manuallyPaused ? '▶ Start effekter' : 'Ⅱ Pause effekter';
-      pause.setAttribute('aria-pressed', String(manuallyPaused));
-    }
-    pause.addEventListener('click', () => {
-      manuallyPaused = !manuallyPaused;
-      try { localStorage.setItem('auramc-effects-paused', String(manuallyPaused)); } catch {}
-      syncMotion(); refreshField();
-    });
-    syncMotion();
-    const field = atmosphere.querySelector('canvas'); const fieldContext = field.getContext('2d');
-    let inView = false;
-    let fieldFrame = 0, fieldWidth = 0, fieldHeight = 0, previousPaint = 0, elapsed = 0, previousTime = 0;
-    function resizeField() {
-      const box = atmosphere.getBoundingClientRect(); fieldWidth = box.width; fieldHeight = box.height;
-      const ratio = Math.min(devicePixelRatio || 1, 1.5);
-      field.width = Math.round(fieldWidth * ratio); field.height = Math.round(fieldHeight * ratio);
-      fieldContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-    }
-    function paintField(time) {
-      fieldFrame = 0;
-      if (!canMove() || document.hidden || !inView) { previousTime = 0; return; }
-      if (time - previousPaint >= 32) {
-        elapsed += previousTime ? Math.min((time - previousTime) / 1000, .1) : 0; previousTime = time; previousPaint = time;
-        fieldContext.clearRect(0, 0, fieldWidth, fieldHeight);
-        const count = fieldWidth < 600 ? 18 : 42;
-        const points = Array.from({ length: count }, (_, i) => ({
-          x: ((i * .61803398875 % 1) * fieldWidth + Math.sin(elapsed * .12 + i) * 32 + fieldWidth) % fieldWidth,
-          y: ((i * .41421356237 % 1) * fieldHeight - elapsed * (3 + i % 4) + fieldHeight * 1000) % fieldHeight,
-          r: i % 3 === 0 ? 2 : 1.2
-        }));
-        for (let i = 0; i < points.length; i++) {
-          const a = points[i];
-          for (let j = i + 1; j < points.length; j++) {
-            const b = points[j], distance = Math.hypot(a.x - b.x, a.y - b.y);
-            if (distance > 135) continue;
-            fieldContext.strokeStyle = `rgba(174,132,231,${(1 - distance / 135) * .22})`;
-            fieldContext.lineWidth = .7; fieldContext.beginPath(); fieldContext.moveTo(a.x, a.y); fieldContext.lineTo(b.x, b.y); fieldContext.stroke();
-          }
-          fieldContext.fillStyle = i % 5 === 0 ? '#99d6dc88' : '#c8a4fa80';
-          fieldContext.beginPath(); fieldContext.arc(a.x, a.y, a.r, 0, Math.PI * 2); fieldContext.fill();
-        }
-      }
-      fieldFrame = requestAnimationFrame(paintField);
-    }
-    function refreshField() {
-      if (fieldFrame) cancelAnimationFrame(fieldFrame); fieldFrame = 0; previousTime = 0;
-      if (canMove() && !document.hidden && inView) fieldFrame = requestAnimationFrame(paintField);
-      else fieldContext.clearRect(0, 0, fieldWidth, fieldHeight);
-    }
-    resizeField(); refreshField();
-    new ResizeObserver(() => { resizeField(); if (!canMove()) fieldContext.clearRect(0, 0, fieldWidth, fieldHeight); }).observe(atmosphere);
-    document.addEventListener('visibilitychange', refreshField);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(items => {
-        inView = items[0].isIntersecting;
-        section.classList.toggle('fx-background-visible', inView);
-        refreshField();
-      }).observe(section);
-    } else { inView = true; section.classList.add('fx-background-visible'); refreshField(); }
-    motion.addEventListener('change', () => { syncMotion(); refreshField(); });
-  }
-  const playSection = document.querySelector('#play');
-  if (playSection) setupJoinBackground(playSection);
+  const canMove = () => !motion.matches;
   const top = document.createElement('button'); top.className = 'back-to-top'; top.type = 'button'; top.setAttribute('aria-label', 'Til toppen'); top.title = 'Til toppen'; top.textContent = '↑'; top.hidden = true;
   document.body.append(top);
   top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: motion.matches ? 'instant' : 'smooth' }));
@@ -88,7 +15,7 @@
   addEventListener('scroll', () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll); }, { passive: true });
   addEventListener('resize', updateScroll, { passive: true }); updateScroll();
   if ('ResizeObserver' in window) new ResizeObserver(updateScroll).observe(document.body);
-  const panels = [...document.querySelectorAll('.aura-story,.discord-support,.join-panel,.product-card,.team-member,.support-quicklinks>a,.team-contact')];
+  const panels = [...document.querySelectorAll('.aura-story,.discord-support,.product-card,.team-member,.support-quicklinks>a,.team-contact')];
   function attachSpotlight(panel) {
     if (panel.dataset.fxBound) return;
     panel.dataset.fxBound = 'true'; panel.classList.add('fx-panel');
