@@ -173,17 +173,8 @@ a.primary:active { scale: .97; }
 
 .nav-group.active summary { background: #b083ff15; color: #d3baff; box-shadow: inset 3px 0 #b88dff; }
 
-/* The homepage highlights what defines AuraMC instead of placeholder news. */
-.feature-card { display: block; min-height: 270px; padding: 27px; }
-.feature-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.feature-icon { display: flex; align-items: center; justify-content: center; width: 43px; height: 43px; border-radius: 10px; color: var(--feature-color); border: 1px solid color-mix(in srgb,var(--feature-color) 25%,transparent); background: color-mix(in srgb,var(--feature-color) 9%,transparent); }
-.feature-icon svg { width: 24px; height: 24px; }
-.feature-number { font: 700 31px var(--heading); color: color-mix(in srgb,var(--feature-color) 24%,transparent); }
-.feature-card .card-text { max-width: 100%; }
-.feature-card .tag { color: var(--feature-color); background: transparent; padding: 0; border: 0; font-size: 9px; }
-.feature-card h3 { font-size: 29px; margin: 10px 0 12px; color: #f3edf9; }
-.feature-card p { color: #a99db5; font-size: 13px; line-height: 1.8; margin: 0; max-width: 54ch; }
-.feature-link { display: inline-block; font-size: 11px; font-weight: 600; color: var(--feature-color); margin-top: 20px; }
-.feature-card:hover { border-color: color-mix(in srgb,var(--feature-color) 45%,transparent); }
-.feature-card:first-child { border-color: #b48ae447; background: linear-gradient(125deg,#30273d,#242329 80%); }
-@media (max-width: 560px) { .feature-card { min-height: 0; padding: 23px; }.feature-card h3 { font-size: 28px; }.feature-card p { font-size: 13px; }.feature-top { margin-bottom: 17px; } }
+/* A direct introduction to the ideas behind AuraMC. */
+.aura-story { padding: clamp(24px,3vw,42px); border: 1px solid #b48ae438; border-left: 3px solid #b48ae4; border-radius: 12px; background: linear-gradient(120deg,#2c2537,#232228 80%); }
+.aura-story p { max-width: 80ch; margin: 0; color: #bfb4ca; font-size: 15px; line-height: 1.95; }
+.aura-story p+p { margin-top: 21px; }
+@media (max-width: 560px) { .aura-story p { font-size: 14px; line-height: 1.85; } }
