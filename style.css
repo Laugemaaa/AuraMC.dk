@@ -176,3 +176,7 @@ a.primary:active { scale: .97; }
 .aura-story p { max-width: 80ch; margin: 0; color: #bfb4ca; font-size: 15px; line-height: 1.95; }
 .aura-story p+p { margin-top: 21px; }
 @media (max-width: 560px) { .aura-story p { font-size: 14px; line-height: 1.85; } }
+
+.server-heading { font-weight: 900; color: #f5f4f8; }
+.server-name,.server-version { display: inline-block; }
+.server-aura { color: #aa00aa; text-shadow: 0 2px 0 #450d50; }
