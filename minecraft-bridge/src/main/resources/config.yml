@@ -1,0 +1,5 @@
+# Your private community API. Keep the token secret, never post it in chat.
+api-url: ''
+ingest-token: ''
+# Reads AuraTop on the main thread; sends HTTP on a separate thread.
+update-seconds: 30

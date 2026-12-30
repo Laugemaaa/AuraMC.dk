@@ -7,5 +7,5 @@ for (const name of await readdir('.')) {
 }
 await cp('assets', `${out}/assets`, { recursive: true });
 await mkdir(`${out}/data`);
-await cp('data/staff.json', `${out}/data/staff.json`);
+for (const name of ['staff.json', 'leaderboards.json']) await cp(`data/${name}`, `${out}/data/${name}`);
 console.log('Hjemmesiden er pakket uden botkode, konfiguration eller hemmeligheder.');

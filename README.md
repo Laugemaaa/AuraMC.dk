@@ -8,13 +8,7 @@ Kør `python3 -m http.server 4173` i denne mappe og åbn http://localhost:4173.
 
 ## GitHub Pages
 
-Når filerne er lagt i repositoryets main-branch:
-
-1. Åbn Settings → Pages.
-2. Vælg Deploy from a branch.
-3. Vælg main og / (root), og gem.
-
-Domænet tilføjes til sidst. Der er derfor ingen CNAME-fil endnu.
+Publiceres fra `main` via `.github/workflows/pages.yml` til https://auramc.dk. Vælg **GitHub Actions** som kilde i Settings → Pages. Domæne og HTTPS administreres i GitHub Pages og DNS hos domæneudbyderen.
 
 ## Indhold
 
@@ -31,7 +25,7 @@ Fast venstremenu med egen scrolling og sammenfoldning på computer. På mobil å
 
 Hoverglød, klikbølger, fold-ud-menuer, dialoger og svævende CSS-elementer respekterer systemets indstilling for reduceret bevægelse.
 
-Wheel of Names fungerer lokalt i browseren. Bans, spilletid, itempriser, anmeldelser, appeals og ansøgninger har informationsdialoger; serverdata og indsendelser er endnu ikke integreret.
+Wheel of Names fungerer lokalt i browseren. Bans og ansøgninger har foreløbige informationsdialoger. Support og anmeldelser henviser til Discord. Online tid, itempriser og straf appeals er fjernet.
 
 ## Butik
 
@@ -50,3 +44,14 @@ Butikken har direkte KØB NU-knapper uden navnefelt eller kurv. Produkternes che
 `staff.html` viser de udvalgte staff- og vagtroller. Synkronisering foregår via en separat Discord-bot og GitHub Actions, når den er tilkoblet. Roller og server-ID konfigureres i `discord-sync/config.json`. Se [opsætningsguiden](discord-sync/README.md).
 
 GitHub Pages bruger nu `.github/workflows/pages.yml` til at pakke og publicere de offentlige filer. Botkode, konfiguration og hemmeligheder bliver ikke sendt med i hjemmeside-buildet. Indtil Discord er tilkoblet, vises tydelig opsætningsstatus uden medlemsdata.
+
+## Forslag og toplister
+
+- `suggestions.html`: forslagside med kategorier, statussortering, søgning, Discord-login og stemmer, når API'et er tilkoblet. Indtil da henvises til Discord.
+- `leaderboard.html`: AuraTops fire top 10-lister med podium, spiller-skins, søgning, opdateringstid og automatisk genindlæsning. Bandelevel står som **Kommer snart**. Ingen opdigtede tal eller spillere.
+- `community-config.js`: offentlig API-adresse; tom indtil en HTTPS-host er klar. Ingen hemmeligheder her.
+- `community-api`: separat Node.js/SQLite-server med login, moderation, afstemninger og modtagelse af AuraTop-data. [Opsætning](community-api/README.md).
+- `minecraft-bridge`: separat Java 8-kompatibelt plugin, der læser AuraTop 1.0.0 og sender snapshots hver 30. sekund. [Installation](minecraft-bridge/README.md).
+- Browseren henter toplister cirka hvert minut, mens siden er synlig. Hovereffekter bruger transform/opacity uden partikel-canvas eller scroll-animationer. Reduceret bevægelse respekteres.
+
+Kør `npm test` med Node.js 24+. API-kode, Java-kildekode, private configs og databaser er udeladt fra det offentlige Pages-build.

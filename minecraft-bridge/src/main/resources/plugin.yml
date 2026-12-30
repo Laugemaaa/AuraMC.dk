@@ -1,0 +1,6 @@
+name: AuraWebBridge
+version: 1.0.0
+main: dk.auramc.web.AuraWebBridge
+author: AuraMC
+depend: [AuraTop]
+description: Sender AuraTops eksisterende top 10-lister til AuraMCs hjemmeside.

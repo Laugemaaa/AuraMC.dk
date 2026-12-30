@@ -3,3 +3,7 @@ _site/
 .env.*
 !.env.example
 *.tmp
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+minecraft-bridge/build/

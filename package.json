@@ -1,0 +1,1 @@
+{"name":"auramc-website","private":true,"type":"module","scripts":{"test":"node --test discord-sync/sync.test.mjs tests/*.test.mjs","api":"node --env-file=community-api/.env community-api/server.mjs"}}
