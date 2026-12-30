@@ -8,8 +8,9 @@ function avatar(row, body=false) {
   image.src=`https://mc-heads.net/${body?'body':'avatar'}/${row.uuid}/${body?'120':'40'}`;image.alt='';image.width=body?60:36;image.height=body?120:36;image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';
   image.addEventListener('error',()=>image.replaceWith(el('span',body?'podium-emblem':'rank-avatar',row.name.slice(0,2).toUpperCase())),{once:true});return image;
 }
-function render() {
+function render(onlyResults=false) {
   const meta=METRICS[metric], rows=snapshot?.boards[metric] || [];
+  if(!onlyResults) {
   document.querySelector('#ranking-title').textContent=meta.title;
   document.querySelector('#ranking-list-title').textContent='Top 10.';
   search.placeholder='Find en spiller…';search.disabled=Boolean(meta.comingSoon);
@@ -24,6 +25,7 @@ function render() {
     person.append(row?avatar(row,true):el('span','podium-emblem',rank===1?'♛':String(rank)));
     person.append(el('strong','',row?row.name:'Pladsen er ledig'),el('small','',row?`${number(row.value)} ${meta.unit}`:'Afventer serverdata'));
     block.append(el('span','',`#${rank}`),el('small','',rank===1?'FØRSTEPLADS':rank===2?'ANDENPLADS':'TREDJEPLADS'));place.append(person,block);podium.append(place);
+  }
   }
   results.replaceChildren();results.setAttribute('aria-busy',String(loading));
   if(loading) {results.append(empty('Henter toplisten…','Tallene bliver læst fra AuraTop.'));return;}
@@ -44,12 +46,12 @@ function updatedLabel() {
   node.textContent=`${error||age>180000?'Senest modtaget':'Opdateret'} ${date}`;node.title=age>180000?'Serveren har ikke sendt nye tal i over tre minutter.':'Tallene stammer fra AuraTop på Minecraft-serveren.';
 }
 async function load() {
-  if(inFlight)return;inFlight=true;const previous=JSON.stringify(snapshot), wasLoading=loading;
+  if(inFlight)return;inFlight=true;const previous=JSON.stringify(snapshot), wasLoading=loading, previousError=error;
   try {const raw=API?await request('/leaderboards'):await fetch('data/leaderboards.json',{cache:'no-store',signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error();return r.json();});snapshot=raw.updatedAt?cleanLeaderboard(raw):null;error=false;}
-  catch{error=true;}finally{inFlight=false;loading=false;updatedLabel();if(wasLoading||previous!==JSON.stringify(snapshot))render();}
+  catch{error=true;}finally{inFlight=false;loading=false;updatedLabel();if(wasLoading||previousError!==error||previous!==JSON.stringify(snapshot))render();}
 }
 document.querySelectorAll('[data-metric]').forEach(button=>button.addEventListener('click',()=>{metric=button.dataset.metric;document.querySelectorAll('[data-metric]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});render();}));
-search.addEventListener('input',render);
+search.addEventListener('input',()=>render(true));
 // One request per minute while visible; no animation frame or background polling.
 setInterval(()=>{if(!document.hidden)load();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});

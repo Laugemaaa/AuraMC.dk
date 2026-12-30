@@ -5,8 +5,10 @@ const account=document.querySelector('#account-box'), form=document.querySelecto
 function accountBox() {
   account.replaceChildren();form.hidden=!session?.user;
   if(session?.user){const box=el('div','signed-in',`Logget ind som ${session.user.name}`),out=el('button','quiet-button','Log ud');out.type='button';out.onclick=async()=>{out.disabled=true;try{await request('/logout',{method:'POST',csrf:session.csrf});session=null;rows=[];await boot();}catch(e){out.disabled=false;out.textContent=e.message;}};box.append(out);account.append(box);return;}
-  const box=el('div','account-message');box.append(el('strong','',API?'Log ind for at være med':'Indtil videre: send på Discord'),el('p','',API?'Brug din Discord-konto til at sende forslag og stemme.':'Vi kobler forslag og afstemninger til hjemmesiden. Du kan allerede nu sende din idé på vores Discord.'));
-  const login=el('a',`primary wide ${API?'discord-login':''}`,API?'Log ind med Discord':'Send din idé på Discord');login.href=API?`${API}/auth/discord`:'https://discord.gg/AR5wY88bUj';if(!API){login.target='_blank';login.rel='noopener noreferrer';}box.append(login);account.append(box);
+  const loginReady=Boolean(API&&session?.loginEnabled);
+  const box=el('div','account-message');box.append(el('strong','',loginReady?'Log ind for at være med':'Indtil videre: send på Discord'),el('p','',loginReady?'Brug din Discord-konto til at sende forslag og stemme.':'Vi kobler forslag og afstemninger til hjemmesiden. Du kan allerede nu sende din idé på vores Discord.'));
+  const login=el('a',`primary wide ${loginReady?'discord-login':''}`,loginReady?'Log ind med Discord':'Send din idé på Discord');login.href=loginReady?`${API}/auth/discord`:'https://discord.gg/AR5wY88bUj';if(!loginReady){login.target='_blank';login.rel='noopener noreferrer';}box.append(login);account.append(box);
+  if(new URLSearchParams(location.search).has('login'))account.append(el('p','error-text','Discord-login blev ikke gennemført. Prøv igen.'));
 }
 function render() {
   list.replaceChildren();list.setAttribute('aria-busy','false');
@@ -25,7 +27,7 @@ function render() {
       button.onclick=async()=>{if(busy)return;busy=true;votes.querySelectorAll('button').forEach(b=>b.disabled=true);try{const updated=await request(`/suggestions/${row.id}/vote`,{method:'POST',body:{direction:row.myVote===direction?0:direction},csrf:session.csrf});rows=rows.map(r=>r.id===row.id?updated:r);render();}catch(e){const warning=el('p','error-text',e.message);card.append(warning);votes.querySelectorAll('button').forEach(b=>b.disabled=false);}finally{busy=false;}};votes.append(button);
     }
     bottom.append(votes,el('span','vote-score',`${CATEGORIES[row.category]} · ${row.authorName}`));card.append(meta,el('h3','',row.title),el('p','',row.body),bottom);
-    if(session?.user.admin){const tools=el('div','staff-review'),select=el('select');select.setAttribute('aria-label',`Status for ${row.title}`);for(const [value,label]of Object.entries(STATUSES)){const option=el('option','',label);option.value=value;option.selected=value===row.status;select.append(option);}const save=el('button','secondary','Gem status');save.onclick=async()=>{save.disabled=true;try{await request(`/suggestions/${row.id}/status`,{method:'POST',body:{status:select.value},csrf:session.csrf});await load();}catch(e){save.textContent=e.message;save.disabled=false;}};tools.append(select,save);card.append(tools);}
+    if(session?.user?.admin){const tools=el('div','staff-review'),select=el('select');select.setAttribute('aria-label',`Status for ${row.title}`);for(const [value,label]of Object.entries(STATUSES)){const option=el('option','',label);option.value=value;option.selected=value===row.status;select.append(option);}const save=el('button','secondary','Gem status');save.onclick=async()=>{save.disabled=true;try{await request(`/suggestions/${row.id}/status`,{method:'POST',body:{status:select.value},csrf:session.csrf});await load();}catch(e){save.textContent=e.message;save.disabled=false;}};tools.append(select,save);card.append(tools);}
     list.append(card);
   }
 }
@@ -38,5 +40,4 @@ form.addEventListener('submit',async event=>{event.preventDefault();if(busy)retu
 document.querySelector('#idea-body').addEventListener('input',event=>document.querySelector('#body-count').textContent=`${event.target.value.length} / 2000`);
 document.querySelectorAll('[data-status]').forEach(button=>button.addEventListener('click',()=>{status=button.dataset.status;document.querySelectorAll('[data-status]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});render();}));
 for(const id of ['suggestion-search','suggestion-sort'])document.querySelector('#'+id).addEventListener(id.endsWith('search')?'input':'change',render);
-if(new URLSearchParams(location.search).has('login'))account.append(el('p','error-text','Discord-login blev ikke gennemført. Prøv igen.'));
 boot();

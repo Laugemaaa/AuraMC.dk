@@ -37,7 +37,7 @@ test('HTTP endpoints require a real session, matching origin, CSRF, admin permis
   const server=createServer(application({store,siteOrigin:site,apiOrigin:'http://localhost:8782',adminIds:['staff'],ingestToken:secret}));server.listen(0,'127.0.0.1');await once(server,'listening');const base=`http://127.0.0.1:${server.address().port}`;
   const req=(path,body,headers={})=>fetch(base+path,{method:body===undefined?'GET':'POST',headers:{Origin:site,...(body===undefined?{}:{'Content-Type':'application/json'}),...headers},body:body===undefined?undefined:JSON.stringify(body)});
   try{
-    assert.equal((await req('/api/suggestions',idea)).status,401);
+    const guest=await(await req('/api/session')).json();assert.equal(guest.user,null);assert.equal(guest.loginEnabled,false);assert.equal((await req('/api/suggestions',idea)).status,401);
     assert.equal((await req('/api/suggestions',idea,{Origin:'https://evil.example'})).status,403);
     store.user('member','Member');store.user('staff','Admin');
     for(const id of ['member','staff'])store.db.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(createHash('sha256').update(id+'-token').digest('hex'),id,id+'-csrf',Date.now()+60000);
@@ -60,7 +60,7 @@ test('Discord callback binds one-time state to a browser and persists only a loc
   server.listen(0,'127.0.0.1');await once(server,'listening');const base=`http://127.0.0.1:${server.address().port}`;
   try{
     const start=await fetch(base+'/auth/discord',{redirect:'manual'}),location=new URL(start.headers.get('location')),state=location.searchParams.get('state'),oauth=start.headers.get('set-cookie').split(';')[0];
-    assert.equal(location.origin,'https://discord.com');assert.equal(location.searchParams.get('scope'),'identify');
+    assert.equal((await(await fetch(base+'/api/session')).json()).loginEnabled,true);assert.equal(location.origin,'https://discord.com');assert.equal(location.searchParams.get('scope'),'identify');
     const invalid=await fetch(base+`/auth/callback?state=${state}&code=x`,{redirect:'manual'});assert.match(invalid.headers.get('location'),/login=failed/);assert.equal(calls.length,0);
     const valid=await fetch(base+`/auth/callback?state=${state}&code=x`,{redirect:'manual',headers:{Cookie:oauth}});assert.equal(valid.headers.get('location'),'http://localhost:8781/suggestions.html');assert.equal(calls.length,2);
     const cookies=valid.headers.getSetCookie();assert.ok(cookies.find(c=>c.startsWith('aura_session=')&&c.includes('HttpOnly')&&c.includes('SameSite=Lax')));

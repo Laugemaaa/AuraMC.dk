@@ -55,7 +55,7 @@ export function application({store=new Store(process.env.DB_PATH||'community.sql
           res.setHeader('Set-Cookie',[cookies('aura_oauth','',0),cookies('aura_session',session,604800)]);redirect(`${siteOrigin}/suggestions.html`);return;
         }catch{redirect(`${siteOrigin}/suggestions.html?login=failed`);return;}
       }
-      if(path==='/api/session'&&req.method==='GET'){const me=user(req);send(200,{user:me?{name:me.name,admin:me.admin}:null,csrf:me?.csrf||null});return;}
+      if(path==='/api/session'&&req.method==='GET'){const me=user(req);send(200,{user:me?{name:me.name,admin:me.admin}:null,csrf:me?.csrf||null,loginEnabled:Boolean(clientId&&clientSecret)});return;}
       if(path==='/api/logout'&&req.method==='POST'){requireUser(req);store.db.prepare('DELETE FROM sessions WHERE id=?').run(hash(cookie(req,'aura_session')));res.setHeader('Set-Cookie',cookies('aura_session','',0));send(200,{ok:true});return;}
       if(path==='/api/suggestions'&&req.method==='GET'){const me=user(req);send(200,{suggestions:store.list(me?.id,me?.admin)});return;}
       if(path==='/api/suggestions'&&req.method==='POST'){const me=requireUser(req);limit(`submit:${me.id}`,10,60000);const id=store.create(me.id,await body(req));send(201,{id:Number(id)});return;}
