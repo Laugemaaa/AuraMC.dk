@@ -23,9 +23,6 @@ async function copyIP(event) {
 const content = {
   community: ['Fællesskab', 'De bedste eventyr deles med venner', 'Inviter dine venner med på AuraMC.dk. Du finder fællesskabet på vores Discord.'],
   bans: ['Moderation', 'Bans', 'Banoversigten er endnu ikke koblet til serveren. Når integrationen er klar, kan denne oversigt vise de relevante moderationer.'],
-  youtube: ['Ansøgninger', 'YouTube Ansøgninger', 'Vil du skabe indhold fra AuraMC? Her kommer information om YouTube-rollen og ansøgning. Krav og ansøgningslink er endnu ikke tilføjet.'],
-  helper: ['Ansøgninger', 'Hjælper Ansøgninger', 'Vil du hjælpe andre spillere og bidrage til fællesskabet? Her kommer krav og ansøgningslink til hjælperrollen. Ansøgninger kan endnu ikke indsendes på hjemmesiden.'],
-  builder: ['Ansøgninger', 'Bygger Ansøgninger', 'Vil du være med til at bygge AuraMC? Her kommer information om byggerrollen og muligheden for at vise dine builds. Krav og ansøgningslink er endnu ikke tilføjet.'],
 };
 
 function closeMobileMenu() {

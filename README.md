@@ -48,10 +48,16 @@ GitHub Pages bruger nu `.github/workflows/pages.yml` til at pakke og publicere d
 ## Forslag og toplister
 
 - `suggestions.html`: forslagside med kategorier, statussortering, søgning, Discord-login og stemmer, når API'et er tilkoblet. Indtil da henvises til Discord.
-- `leaderboard.html`: AuraTops fire top 10-lister med podium, spiller-skins, søgning, opdateringstid og automatisk genindlæsning. Bandelevel står som **Kommer snart**. Ingen opdigtede tal eller spillere.
+- Toplisten er fjernet fra hjemmesiden efter brugerens ønske.
 - `community-config.js`: offentlig API-adresse; tom indtil en HTTPS-host er klar. Ingen hemmeligheder her.
 - `community-api`: separat Node.js/SQLite-server med login, moderation, afstemninger og modtagelse af AuraTop-data. [Opsætning](community-api/README.md).
 - `minecraft-bridge`: separat Java 8-kompatibelt plugin, der læser AuraTop 1.0.0 og sender snapshots hver 30. sekund. [Installation](minecraft-bridge/README.md).
 - Browseren henter toplister cirka hvert minut, mens siden er synlig. Hovereffekter bruger transform/opacity uden partikel-canvas eller scroll-animationer. Reduceret bevægelse respekteres.
 
 Kør `npm test` med Node.js 24+. API-kode, Java-kildekode, private configs og databaser er udeladt fra det offentlige Pages-build.
+
+## Ansøgninger
+
+`applications.html` har fire roller: vagt, hjælper, content creator og bygger. Alle sidemenuer og footerlinks peger på siden, og de tidligere ansøgningsdialoger er erstattet af direkte links til hver rolle. `application-data.js` indeholder de fælles og rollebestemte spørgsmål. Indholdet er tilpasset AuraMC ud fra de leverede eksempler.
+
+Google Forms-linkene sættes i `applications-config.js`, når formularerne er oprettet og maillevering til help.graze@gmail.com er testet. Indtil da er siden en tydeligt markeret forhåndsvisning uden indsendelse. [Google Forms-opsætning](google-forms/README.md). Dette kræver ingen ekstra Node.js-server.
