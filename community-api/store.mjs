@@ -6,6 +6,8 @@ export class Store {
       CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),csrf TEXT NOT NULL,expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS oauth(state TEXT PRIMARY KEY,expires INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS oauth_returns(state TEXT PRIMARY KEY,return_to TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS application_tickets(user_id TEXT NOT NULL REFERENCES users(id),request_id TEXT NOT NULL,fingerprint TEXT NOT NULL,created_at INTEGER NOT NULL,channel_id TEXT,message_id TEXT,PRIMARY KEY(user_id,request_id));
       CREATE TABLE IF NOT EXISTS suggestions(id INTEGER PRIMARY KEY,author_id TEXT NOT NULL REFERENCES users(id),title TEXT NOT NULL,body TEXT NOT NULL,category TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS votes(suggestion_id INTEGER NOT NULL REFERENCES suggestions(id),user_id TEXT NOT NULL REFERENCES users(id),direction INTEGER NOT NULL CHECK(direction IN (-1,1)),PRIMARY KEY(suggestion_id,user_id));
       CREATE TABLE IF NOT EXISTS snapshots(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL);

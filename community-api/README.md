@@ -9,13 +9,14 @@ Hjemmesiden kan fortsat ligge på GitHub Pages. Denne lille serverdel skal køre
 - Moderatorer kan sætte forslag til afstemning, godkende og afvise fra samme side.
 - Én stemme pr. Discord-konto pr. forslag; stemmen kan ændres og fjernes. Der kan kun stemmes på åbne afstemninger.
 - AuraTop-snapshots modtages med en separat hemmelig nøgle. Kun navn, UUID, kills og tidspunkt gemmes.
-- Minecraft-kontolink og Discord-beskeder/DM'er er ikke en del af denne udgave.
+- Ansøgninger opretter private Discord-tickets med den eksisterende bot. Se [Discord-login og ticketopsætning](DISCORD-SETUP.md).
+- Minecraft-kontolink og private DM'er er ikke en del af denne udgave.
 
 ## 1. Start API'et
 
 Kræver Node.js 24 eller nyere og en persistent mappe til SQLite. Ingen npm-pakker er nødvendige.
 
-1. Kopiér `community-api/*.mjs`, `hub-data.js` og `package.json` til en privat mappe på hosten med samme mappestruktur. Upload ikke eksisterende database eller `.env` til GitHub.
+1. Kopiér `community-api/*.mjs`, `hub-data.js`, `application-forms.js` og `package.json` til en privat mappe på hosten med samme mappestruktur. Upload ikke eksisterende database eller `.env` til GitHub.
 2. Kopiér `.env.example` til `.env` på hosten. Udfyld `API_ORIGIN`, `SITE_ORIGIN` og `DB_PATH`. Opret databasmappen, og giv processen skriverettigheder til den. `SITE_ORIGIN` skal være den præcise adresse browseren bruger, normalt `https://auramc.dk`.
 3. Generér en tilfældig nøgle med `openssl rand -hex 32`, og gem den som `LEADERBOARD_INGEST_TOKEN`. Den samme nøgle skal stå i bridge-pluginets private config. Send den ikke i chatten.
 4. Start fra roden: `node --env-file=community-api/.env community-api/server.mjs`. Sæt `HOST=0.0.0.0` hvis jeres hostingpanel kræver det. På en VPS med lokal reverse proxy beholdes `127.0.0.1`.
@@ -51,6 +52,7 @@ Data kommer fra AuraTop 1.0.0's egne top 10-lister: fange, vagt, officer og insp
 | GET | `/auth/discord` | Start login |
 | GET | `/auth/callback` | Discord-callback |
 | GET | `/api/session` | Profil og CSRF for den aktuelle browser |
+| POST | `/api/applications` | Indsend valideret ansøgning og opret/genbrug privat Discord-ticket |
 | GET/POST | `/api/suggestions` | Læs/send forslag |
 | POST | `/api/suggestions/:id/vote` | `{"direction":1}`, `-1` eller `0` |
 | POST | `/api/suggestions/:id/status` | Moderatorens statusskift |
