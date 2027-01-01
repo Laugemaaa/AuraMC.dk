@@ -2,13 +2,16 @@ import { createServer } from 'node:http';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { Store } from './store.mjs';
+import { ticketService } from './tickets.mjs';
 const random=()=>randomBytes(32).toString('hex');
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const equal=(a,b)=>typeof a==='string'&&typeof b==='string'&&Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const cookie=(req,name)=>{const entry=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='));return entry?entry.slice(name.length+1):'';};
 class HttpError extends Error{constructor(status,message){super(message);this.status=status;}}
-export function application({store=new Store(process.env.DB_PATH||'community.sqlite'),siteOrigin=process.env.SITE_ORIGIN||'https://auramc.dk',apiOrigin=process.env.API_ORIGIN||'https://api.auramc.dk',clientId=process.env.DISCORD_CLIENT_ID||'',clientSecret=process.env.DISCORD_CLIENT_SECRET||'',ingestToken=process.env.LEADERBOARD_INGEST_TOKEN||'',adminIds=(process.env.DISCORD_ADMIN_IDS||'').split(',').map(x=>x.trim()),fetchDiscord=fetch}={}){
+export function application({store=new Store(process.env.DB_PATH||'community.sqlite'),siteOrigin=process.env.SITE_ORIGIN||'https://auramc.dk',apiOrigin=process.env.API_ORIGIN||'https://api.auramc.dk',clientId=process.env.DISCORD_CLIENT_ID||'',clientSecret=process.env.DISCORD_CLIENT_SECRET||'',ingestToken=process.env.LEADERBOARD_INGEST_TOKEN||'',adminIds=(process.env.DISCORD_ADMIN_IDS||'').split(',').map(x=>x.trim()),botToken=process.env.DISCORD_BOT_TOKEN||'',guildId=process.env.DISCORD_GUILD_ID||'',categoryId=process.env.DISCORD_TICKET_CATEGORY_ID||'',staffRoleIds=(process.env.DISCORD_TICKET_STAFF_ROLE_IDS||'').split(',').map(x=>x.trim()).filter(Boolean),fetchDiscord=fetch}={}){
   const secure=new URL(apiOrigin).protocol==='https:',buckets=new Map();
+  const tickets=ticketService({store,botToken,guildId,categoryId,staffRoleIds,fetchDiscord});
+  const safeReturn=value=>{try{if(typeof value!=='string'||value.includes('\\'))return '/suggestions.html';const target=new URL(value,siteOrigin);return target.origin===siteOrigin&&/^\/(?:[A-Za-z0-9_-]+\.html)?$/.test(target.pathname)?target.pathname+target.hash:'/suggestions.html';}catch{return '/suggestions.html';}};
   if(ingestToken&&ingestToken.length<32)throw new Error('LEADERBOARD_INGEST_TOKEN skal være mindst 32 tegn.');
   for(const origin of [siteOrigin,apiOrigin])if(new URL(origin).origin!==origin||(!origin.startsWith('https://')&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)))throw new Error('Brug HTTPS og et origin uden sti.');
   const cookies=(name,value,age)=>`${name}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${age}${secure?'; Secure':''}`;
@@ -36,14 +39,18 @@ export function application({store=new Store(process.env.DB_PATH||'community.sql
         if(!clientId||!clientSecret)throw new HttpError(503,'Discord-login er ikke konfigureret endnu.');
         limit(`login:${req.socket.remoteAddress}`,30,60000);const state=random();
         store.db.prepare('DELETE FROM oauth WHERE expires<?').run(Date.now());store.db.prepare('INSERT INTO oauth VALUES(?,?)').run(hash(state),Date.now()+300000);
+        store.db.prepare('DELETE FROM oauth_returns WHERE state NOT IN (SELECT state FROM oauth)').run();
+        store.db.prepare('INSERT INTO oauth_returns VALUES(?,?)').run(hash(state),safeReturn(url.searchParams.get('return')));
         res.setHeader('Set-Cookie',cookies('aura_oauth',state,300));
         const auth=new URL('https://discord.com/oauth2/authorize');auth.search=new URLSearchParams({client_id:clientId,response_type:'code',redirect_uri:`${apiOrigin}/auth/callback`,scope:'identify',state}).toString();redirect(auth.href);return;
       }
       if(path==='/auth/callback'&&req.method==='GET'){
         const state=url.searchParams.get('state'),stored=cookie(req,'aura_oauth');
+        const returnTo=safeReturn(stored?store.db.prepare('DELETE FROM oauth_returns WHERE state=? RETURNING return_to').get(hash(stored))?.return_to:null);
         const valid=stored&&equal(state,stored)&&store.db.prepare('DELETE FROM oauth WHERE state=? AND expires>? RETURNING state').get(hash(stored),Date.now());
         res.setHeader('Set-Cookie',cookies('aura_oauth','',0));
-        if(!valid||!url.searchParams.get('code')||(url.searchParams.has('iss')&&url.searchParams.get('iss')!=='https://discord.com')){redirect(`${siteOrigin}/suggestions.html?login=failed`);return;}
+        const failUrl=new URL(returnTo,siteOrigin);failUrl.searchParams.set('login','failed');
+        if(!valid||!url.searchParams.get('code')||(url.searchParams.has('iss')&&url.searchParams.get('iss')!=='https://discord.com')){redirect(failUrl.href);return;}
         try{
           const tokenResponse=await fetchDiscord('https://discord.com/api/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,grant_type:'authorization_code',code:url.searchParams.get('code'),redirect_uri:`${apiOrigin}/auth/callback`}),signal:AbortSignal.timeout(10000)});
           if(!tokenResponse.ok)throw Error();const token=await tokenResponse.json();
@@ -52,10 +59,11 @@ export function application({store=new Store(process.env.DB_PATH||'community.sql
           if(!/^\d{16,22}$/.test(profile.id)||typeof profile.username!=='string')throw Error();
           store.user(profile.id,(profile.global_name||profile.username).slice(0,80));const session=random(),csrf=random();
           store.db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now());store.db.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(hash(session),profile.id,csrf,Date.now()+604800000);
-          res.setHeader('Set-Cookie',[cookies('aura_oauth','',0),cookies('aura_session',session,604800)]);redirect(`${siteOrigin}/suggestions.html`);return;
-        }catch{redirect(`${siteOrigin}/suggestions.html?login=failed`);return;}
+          res.setHeader('Set-Cookie',[cookies('aura_oauth','',0),cookies('aura_session',session,604800)]);redirect(`${siteOrigin}${returnTo}`);return;
+        }catch{redirect(failUrl.href);return;}
       }
-      if(path==='/api/session'&&req.method==='GET'){const me=user(req);send(200,{user:me?{name:me.name,admin:me.admin}:null,csrf:me?.csrf||null,loginEnabled:Boolean(clientId&&clientSecret)});return;}
+      if(path==='/api/session'&&req.method==='GET'){const me=user(req);send(200,{user:me?{name:me.name,admin:me.admin}:null,csrf:me?.csrf||null,loginEnabled:Boolean(clientId&&clientSecret),applicationsEnabled:tickets.enabled});return;}
+      if(path==='/api/applications'&&req.method==='POST'){const me=requireUser(req);limit(`application:${me.id}`,10,60000);const result=await tickets.submit(me,await body(req));send(201,result);return;}
       if(path==='/api/logout'&&req.method==='POST'){requireUser(req);store.db.prepare('DELETE FROM sessions WHERE id=?').run(hash(cookie(req,'aura_session')));res.setHeader('Set-Cookie',cookies('aura_session','',0));send(200,{ok:true});return;}
       if(path==='/api/suggestions'&&req.method==='GET'){const me=user(req);send(200,{suggestions:store.list(me?.id,me?.admin)});return;}
       if(path==='/api/suggestions'&&req.method==='POST'){const me=requireUser(req);limit(`submit:${me.id}`,10,60000);const id=store.create(me.id,await body(req));send(201,{id:Number(id)});return;}

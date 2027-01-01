@@ -43,7 +43,7 @@ function draw() {
       ctx.save(); ctx.rotate(angle + step / 2);
       ctx.fillStyle = '#241c31'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       const fontSize = Math.max(8, Math.min(34, 900 / names.length));
-      ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+      ctx.font = `700 ${fontSize}px Nunito, sans-serif`;
       let label = names[i];
       while (ctx.measureText(label).width > radius - 120 && label.length > 1) label = label.slice(0, -1);
       if (label !== names[i]) label = label.slice(0, -1) + '…';
