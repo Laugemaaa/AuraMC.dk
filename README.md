@@ -15,6 +15,7 @@ Kør `python -m http.server 4173 --bind 127.0.0.1` fra projektmappen, og åbn `h
 - `redesign.css`: fælles design, navigation og mobiltilpasning. Eksisterende informationssider beholder deres indhold.
 - `assets/fonts/`: den lokalt hostede Nunito-font og dens SIL Open Font License. Fonten bruges på alle sider, formularer og navnehjulet.
 - `account.js`: Discord-login og kontovisning i headeren.
+- `effects.css` og `effects.js`: lys og stjerner i baggrunden, svævende logo med lysringe, farvespil i overskriften, scroll-entréer, lys på kort, knaprespons, læseindikator og glidende sideovergange. Effekterne tilpasses berøringsskærme og systemets indstilling for reduceret bevægelse. Knappen nederst til højre kan sætte effekterne på pause og husker valget lokalt. JavaScript reagerer på brugerinput og synlighed; der kører ingen kontinuerlig canvas-animation.
 
 Butik-knappen er deaktiveret. `shop.html` viser kun **under opbygning**, også når adressen åbnes direkte. Produktfilerne er bevaret til en senere åbning.
 
