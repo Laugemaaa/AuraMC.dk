@@ -4,6 +4,36 @@ const metrics = Object.entries(METRICS).filter(([, value]) => !value.comingSoon)
 const tabs = document.querySelector('#leaderboard-tabs'), podium = document.querySelector('#leaderboard-podium'), list = document.querySelector('#leaderboard-list'), status = document.querySelector('#leaderboard-status');
 let current = Object.hasOwn(METRICS, location.hash.slice(1)) && !METRICS[location.hash.slice(1)].comingSoon ? location.hash.slice(1) : 'playtime', snapshot = null, loading = false;
 const number = value => new Intl.NumberFormat('da-DK').format(value);
+const panel = document.querySelector('#leaderboard-panel');
+let switchVersion = 0, switchAnimations = [];
+async function selectMetric(key, changeHash = true) {
+  if (key === current && panel.getAttribute('aria-busy') !== 'true') return;
+  const version = ++switchVersion;
+  switchAnimations.forEach(animation => animation.cancel()); switchAnimations = [];
+  const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('fx-paused');
+  panel.setAttribute('aria-busy', 'true');
+  if (motion() && panel.animate) {
+    const exit = panel.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -7px' }], { duration: 110, easing: 'ease-out' });
+    switchAnimations.push(exit); await exit.finished.catch(() => {});
+  }
+  if (version !== switchVersion) return;
+  current = key; if (changeHash) history.replaceState(null, '', `#${key}`);
+  render(); panel.setAttribute('aria-busy', 'false');
+  if (!motion() || !panel.animate) return;
+  const enter = (node, delay, distance = 15) => {
+    const animation = node.animate([{ opacity: 0, translate: `0 ${distance}px` }, { opacity: 1, translate: '0 0' }], { duration: 470, delay, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    switchAnimations.push(animation);
+  };
+  enter(document.querySelector('#leaderboard-title'), 0, 7);
+  [...podium.children].forEach((node, index) => enter(node, index * 65, 24));
+  [...list.children].forEach((node, index) => enter(node, 70 + Math.min(index * 28, 230)));
+  const flash = panel.animate([{ filter: 'brightness(1.12)' }, { filter: 'brightness(1)' }], { duration: 550, easing: 'ease-out' });
+  switchAnimations.push(flash);
+}
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+function stopSwitchMotion() { if (motionPreference.matches || document.documentElement.classList.contains('fx-paused')) switchAnimations.forEach(animation => animation.cancel()); }
+motionPreference.addEventListener('change', stopSwitchMotion);
+new MutationObserver(stopSwitchMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 function el(tag, cls, text = '') { const node = document.createElement(tag); node.className = cls; node.textContent = text; return node; }
 export function formatValue(value, unit) {
   if (unit !== 'ticks') return `${number(value)} ${unit === 'blocks' ? 'blocks' : 'kills'}`;
@@ -57,7 +87,7 @@ function render() {
 }
 metrics.forEach(([key, metric], index) => {
   const button = el('button', 'leaderboard-tab', metric.label); button.type = 'button'; button.dataset.metric = key; button.id = `metric-${key}`; button.setAttribute('role', 'tab'); button.setAttribute('aria-controls', 'leaderboard-panel');
-  button.onclick = () => { current = key; history.replaceState(null, '', `#${key}`); render(); };
+  button.onclick = () => selectMetric(key);
   button.onkeydown = event => { const i = event.key === 'ArrowRight' ? (index + 1) % metrics.length : event.key === 'ArrowLeft' ? (index + metrics.length - 1) % metrics.length : -1; if (i >= 0) { event.preventDefault(); tabs.children[i].click(); tabs.children[i].focus(); } }; tabs.append(button);
 });
 async function load() {
@@ -70,6 +100,6 @@ async function load() {
   } catch { status.textContent = snapshot ? 'Forbindelsen er afbrudt · Viser sidst modtagne data' : 'Forbindelsen til toplisterne er ikke klar endnu'; }
   finally { loading = false; }
 }
-addEventListener('hashchange', () => { const key = location.hash.slice(1); if (Object.hasOwn(METRICS, key) && !METRICS[key].comingSoon) { current = key; render(); } });
+addEventListener('hashchange', () => { const key = location.hash.slice(1); if (Object.hasOwn(METRICS, key) && !METRICS[key].comingSoon) selectMetric(key, false); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); setInterval(() => { if (!document.hidden) load(); }, 60000);
 render(); load();

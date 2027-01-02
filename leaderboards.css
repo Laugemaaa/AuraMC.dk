@@ -32,3 +32,8 @@ button.rank-skin{background:transparent;border:0;padding:0;overflow:visible;curs
 @media(prefers-reduced-motion:reduce){.skin-dancer,.skin-cheer,.rank-face img{animation:none!important;transform:none!important}.skin-cheer{display:none}}
 
 .leaderboard-podium{overflow-x:clip;overflow-y:visible}
+
+.leaderboard-tab[aria-selected=true]{animation:leaderboard-tab-select .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes leaderboard-tab-select{0%{box-shadow:0 0 0 0 #ffd26455}100%{box-shadow:0 0 0 9px #ffd26400}}
+@media(prefers-reduced-motion:reduce){.leaderboard-tab[aria-selected=true]{animation:none}}
+.fx-paused .leaderboard-tab[aria-selected=true]{animation:none}

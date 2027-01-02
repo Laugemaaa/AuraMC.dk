@@ -10,10 +10,10 @@ header.innerHTML = `<a class="skip-link" href="#main-content">Spring til indhold
     <button data-info="bans">Bans</button>
     <a href="support.html" data-page-link="support">Support Tickets</a>
     <a href="rules.html" data-page-link="rules">Regler</a>
-    <a href="suggestions.html" data-page-link="suggestions">Forslag</a>
+    <a href="index.html#toplister" data-page-link="leaderboards">Toplister</a>
     <details class="header-dropdown"><summary>Ansøgninger <span aria-hidden="true">⌄</span></summary><div class="header-submenu"><a href="applications.html">Alle ansøgninger</a><a href="applications.html#vagt">Vagt</a><a href="applications.html#hjaelper">Hjælper</a><a href="applications.html#creator">Content creator</a><a href="applications.html#bygger">Bygger</a><a href="applications.html#unban">Unban</a></div></details>
     <details class="header-dropdown"><summary>Staff / Vagter <span aria-hidden="true">⌄</span></summary><div class="header-submenu"><a href="staff.html#staff">Staff</a><a href="staff.html#vagter">Vagter</a></div></details>
-    <details class="header-dropdown"><summary>Mere <span aria-hidden="true">⌄</span></summary><div class="header-submenu"><a href="leaderboards.html" data-page-link="leaderboards">Toplister</a><a href="wheel.html">Wheel of Names</a><a href="reports.html">Anmeldelser</a></div></details>
+    <details class="header-dropdown"><summary>Mere <span aria-hidden="true">⌄</span></summary><div class="header-submenu"><a href="wheel.html">Wheel of Names</a><a href="reports.html">Anmeldelser</a></div></details>
   </nav>
   <div class="header-actions"><div class="header-account" id="header-account"></div><button class="header-play copy" data-copy="AuraMC.dk" aria-label="Kopiér serveradressen AuraMC.dk"><span>SPIL MED</span><strong>AuraMC.dk</strong></button></div>
 </div>`;
