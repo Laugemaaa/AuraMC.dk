@@ -1,0 +1,60 @@
+import { API_ORIGIN } from './community-config.js';
+import { METRICS, cleanLeaderboard } from './hub-data.js?v=toplists-1';
+const metrics = Object.entries(METRICS).filter(([, value]) => !value.comingSoon);
+const tabs = document.querySelector('#leaderboard-tabs'), podium = document.querySelector('#leaderboard-podium'), list = document.querySelector('#leaderboard-list'), status = document.querySelector('#leaderboard-status');
+let current = Object.hasOwn(METRICS, location.hash.slice(1)) && !METRICS[location.hash.slice(1)].comingSoon ? location.hash.slice(1) : 'playtime', snapshot = null, loading = false;
+const number = value => new Intl.NumberFormat('da-DK').format(value);
+function el(tag, cls, text = '') { const node = document.createElement(tag); node.className = cls; node.textContent = text; return node; }
+export function formatValue(value, unit) {
+  if (unit !== 'ticks') return `${number(value)} ${unit === 'blocks' ? 'blocks' : 'kills'}`;
+  const minutes = Math.floor(value / 1200), days = Math.floor(minutes / 1440), hours = Math.floor(minutes % 1440 / 60);
+  return days ? `${days} d ${hours} t` : hours ? `${hours} t ${minutes % 60} min` : `${minutes} min`;
+}
+function avatar(row, body = false) {
+  const holder = el('span', body ? 'rank-skin' : 'rank-face', row.name.slice(0, 2).toUpperCase());
+  const image = document.createElement('img'); image.alt = ''; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer';
+  image.src = `https://mc-heads.net/${body ? 'body' : 'avatar'}/${row.uuid}/${body ? 160 : 48}`;
+  image.addEventListener('load', () => { holder.classList.add('skin-loaded'); }); image.addEventListener('error', () => image.remove(), { once: true }); holder.append(image); return holder;
+}
+function render() {
+  const metric = METRICS[current], rows = snapshot?.boards[current] || [];
+  document.querySelector('#leaderboard-title').textContent = metric.title;
+  document.querySelector('#leaderboard-description').textContent = `AuraTops top 10 over ${current === 'playtime' ? 'de mest aktive spillere på AuraMC' : current === 'minedBlocks' ? 'spillere med flest mined blocks' : metric.label.toLowerCase()}.`;
+  [...tabs.children].forEach(tab => { const selected = tab.dataset.metric === current; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; });
+  document.querySelector('#leaderboard-panel').setAttribute('aria-labelledby', `metric-${current}`);
+  podium.replaceChildren(); list.replaceChildren();
+  if (!rows.length) {
+    podium.hidden = true;
+    const empty = el('li', 'leaderboard-empty'); empty.append(el('span', 'empty-trophy', '♜'), el('h2', '', snapshot ? 'Ingen registrerede spillere endnu' : 'Vi gør toplisterne klar'), el('p', '', snapshot ? 'Denne kategori har endnu ingen spillere i det seneste snapshot fra AuraTop.' : 'Her kommer serverens rigtige ranglister. De vises, når forbindelsen til AuraTop er sat op.'));
+    list.append(empty);
+  } else {
+    podium.hidden = false;
+    rows.slice(0, 3).forEach((row, index) => {
+      const place = el('article', `leaderboard-place place-${index + 1}`), name = el('strong', 'podium-name', row.name), value = el('span', 'podium-value', formatValue(row.value, metric.unit));
+      const block = el('div', 'leaderboard-block'); block.append(el('span', 'rank-medal', ['🥇', '🥈', '🥉'][index]), el('b', '', `#${index + 1}`)); place.append(name, value, avatar(row, true), block); podium.append(place);
+    });
+    rows.forEach((row, index) => {
+      const item = el('li', 'leaderboard-row'), bar = el('span', 'leaderboard-bar'), fill = el('i', ''); fill.style.width = `${rows[0].value ? row.value / rows[0].value * 100 : 0}%`; bar.setAttribute('aria-hidden', 'true'); bar.append(fill);
+      item.append(el('b', 'leaderboard-position', `#${index + 1}`), avatar(row), el('strong', 'leaderboard-name', row.name), bar, el('span', 'leaderboard-value', formatValue(row.value, metric.unit))); list.append(item);
+    });
+  }
+  if (snapshot) { const age = Date.now() - Date.parse(snapshot.updatedAt); status.textContent = `${age > 180000 ? 'Senest modtagne data · ' : 'Opdateret · '}${new Intl.DateTimeFormat('da-DK', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(snapshot.updatedAt))}${age > 180000 ? ' · Afventer nye serverdata' : ''}`; }
+}
+metrics.forEach(([key, metric], index) => {
+  const button = el('button', 'leaderboard-tab', metric.label); button.type = 'button'; button.dataset.metric = key; button.id = `metric-${key}`; button.setAttribute('role', 'tab'); button.setAttribute('aria-controls', 'leaderboard-panel');
+  button.onclick = () => { current = key; history.replaceState(null, '', `#${key}`); render(); };
+  button.onkeydown = event => { const i = event.key === 'ArrowRight' ? (index + 1) % metrics.length : event.key === 'ArrowLeft' ? (index + metrics.length - 1) % metrics.length : -1; if (i >= 0) { event.preventDefault(); tabs.children[i].click(); tabs.children[i].focus(); } }; tabs.append(button);
+});
+async function load() {
+  if (loading) return; loading = true;
+  try {
+    const response = await fetch(API_ORIGIN ? `${API_ORIGIN.replace(/\/$/, '')}/api/leaderboards` : 'data/leaderboards.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw Error(); const raw = await response.json();
+    if (raw.updatedAt === null) { status.textContent = 'Afventer den første opdatering fra AuraTop'; return; }
+    snapshot = cleanLeaderboard(raw); render();
+  } catch { status.textContent = snapshot ? 'Forbindelsen er afbrudt · Viser sidst modtagne data' : 'Forbindelsen til toplisterne er ikke klar endnu'; }
+  finally { loading = false; }
+}
+addEventListener('hashchange', () => { const key = location.hash.slice(1); if (Object.hasOwn(METRICS, key) && !METRICS[key].comingSoon) { current = key; render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); }); setInterval(() => { if (!document.hidden) load(); }, 60000);
+render(); load();

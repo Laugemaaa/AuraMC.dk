@@ -1,4 +1,5 @@
-# Your private community API. Keep the token secret, never post it in chat.
+# Leave empty to export leaderboards.json locally without an API.
+# The private token is only needed when HTTPS API upload is enabled.
 api-url: ''
 ingest-token: ''
 # Reads AuraTop on the main thread; sends HTTP on a separate thread.

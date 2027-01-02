@@ -37,7 +37,7 @@ Support og anmeldelser henviser til Discord: https://discord.gg/AR5wY88bUj. Rege
 
 `staff.html` viser udvalgte Discord-roller via den eksisterende synkronisering i `discord-sync`. Se [synkroniseringsguiden](discord-sync/README.md).
 
-`suggestions.html` bruger den samme Node.js/SQLite-backend til login, forslag, moderation og stemmer. Se [API-opsætningen](community-api/README.md). De eksisterende AuraTop-moduler og Minecraft-bridge er bevaret, men der er ingen topliste i hjemmesidens navigation.
+`suggestions.html` bruger den samme Node.js/SQLite-backend til login, forslag, moderation og stemmer. Se [API-opsætningen](community-api/README.md). AuraTop-toplister findes via forsiden og Mere → Toplister.
 
 Wheel of Names fungerer lokalt i browseren og bruger Nunito i tegningen af navne.
 
@@ -46,3 +46,11 @@ Wheel of Names fungerer lokalt i browseren og bruger Nunito i tegningen af navne
 Kræver Node.js 24+: `npm test`.
 
 Tests dækker eksisterende staffsynkronisering, forslag, OAuth-sessioner og navnehjul samt nye ansøgninger, vagtbetingelser, ticketrettigheder og genforsøg. Discord-kald simuleres i testen; ingen rigtige tickets eller beskeder sendes. Live OAuth, botrettigheder og svar i Discord skal verificeres efter privat konfiguration.
+
+## AuraTop-toplister
+
+leaderboards.html viser AuraTop 1.0.1s seks top 10-lister med et top 3-podium: spilletid, mined blocks, fangekills, vagtkills, officerkills og inspektørkills. Adgang via forsiden og Mere → Toplister. Skinbilleder hentes fra mc-heads.net, når der er rigtige spillerdata; ved fejl vises initialer. Der vises ikke ubekræftet online-status eller senest set.
+
+Uden API hentes et offentligt snapshot fra data/leaderboards.json. Filen starter tom, så der ikke vises fiktive spillere. Med API_ORIGIN bruges /api/leaderboards og genindlæsning cirka hvert minut. Sidste modtagne data og tidspunkt bevares ved forbindelsesfejl.
+
+Se minecraft-bridge/README.md for installation af AuraWebBridge 1.1.0 og eksport fra AuraTop. De to nye kategorier er valgfrie for ældre fire-kategori-snapshots.

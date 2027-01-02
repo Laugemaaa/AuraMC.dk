@@ -1,5 +1,5 @@
 name: AuraWebBridge
-version: 1.0.0
+version: 1.1.0
 main: dk.auramc.web.AuraWebBridge
 author: AuraMC
 depend: [AuraTop]

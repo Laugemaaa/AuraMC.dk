@@ -62,8 +62,8 @@
   new ResizeObserver(() => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll); }).observe(document.body);
   updateScroll();
 
-  const revealSelector = '.home-copy > *, .home-art, .home-sponsor > *, .story-grid > *, .home-join > .section-kicker, .home-join > h2, .home-join > p, .join-card, .application-intro, .applications-box, .application-help, .page-heading, .rules-panel, .rules-bottom, .discord-support, .support-quicklinks > a, .hub-header, .hub-hero > *, .suggestion-layout > *, .suggestion-card, .team-hero > *, .team-member, .team-contact, .wheel-heading, .wheel-layout > *, .shop-coming > *, .footer-content, .footer-legal';
-  const cardSelector = '.server-address, .sponsor-visual, .home-quicklinks > a, .join-card, .form-tab, .applications-box, .discord-support, .rules-panel, .support-quicklinks > a, .hub-card, .suggestion-card, .team-member, .team-contact, .wheel-panel';
+  const revealSelector = '.leaderboard-heading, .leaderboard-podium, .leaderboard-row, .home-leaderboard-link, .home-copy > *, .home-art, .home-sponsor > *, .story-grid > *, .home-join > .section-kicker, .home-join > h2, .home-join > p, .join-card, .application-intro, .applications-box, .application-help, .page-heading, .rules-panel, .rules-bottom, .discord-support, .support-quicklinks > a, .hub-header, .hub-hero > *, .suggestion-layout > *, .suggestion-card, .team-hero > *, .team-member, .team-contact, .wheel-heading, .wheel-layout > *, .shop-coming > *, .footer-content, .footer-legal';
+  const cardSelector = '.leaderboard-row, .leaderboard-empty, .server-address, .sponsor-visual, .home-quicklinks > a, .join-card, .form-tab, .applications-box, .discord-support, .rules-panel, .support-quicklinks > a, .hub-card, .suggestion-card, .team-member, .team-contact, .wheel-panel';
   const buttonSelector = '.primary, .secondary, .discord-account, .header-play, .application-submit, .server-address button, .menu-toggle';
   const seen = new WeakSet();
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {

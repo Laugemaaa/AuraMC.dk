@@ -1,4 +1,6 @@
 export const METRICS = {
+  playtime: { title: 'Mest aktive spillere', label: 'Spilletid', unit: 'ticks', optional: true },
+  minedBlocks: { title: 'Flest mined blocks', label: 'Mined blocks', unit: 'blocks', optional: true },
   guardKills: { title: 'Flest vagtkills', label: 'Vagtkills', unit: 'kills', field: 'vagt' },
   prisonerKills: { title: 'Flest fangekills', label: 'Fangekills', unit: 'kills', field: 'fange' },
   officerKills: { title: 'Flest officerkills', label: 'Officerkills', unit: 'kills', field: 'officer' },
@@ -12,6 +14,7 @@ export function cleanLeaderboard(raw) {
   const boards = {};
   for (const [key, metric] of Object.entries(METRICS)) {
     if (metric.comingSoon) continue;
+    if (metric.optional && raw.boards[key] === undefined) continue;
     if (!Array.isArray(raw.boards[key])) throw new Error('En topliste mangler.');
     const ids = new Set();
     boards[key] = raw.boards[key].map(row => {
