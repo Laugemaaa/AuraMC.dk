@@ -11,11 +11,26 @@ export function formatValue(value, unit) {
   return days ? `${days} d ${hours} t` : hours ? `${hours} t ${minutes % 60} min` : `${minutes} min`;
 }
 function avatar(row, body = false) {
-  const holder = el('span', body ? 'rank-skin' : 'rank-face', row.name.slice(0, 2).toUpperCase());
+  const holder = el(body ? 'button' : 'span', body ? 'rank-skin' : 'rank-face');
+  const dancer = body ? el('span', 'skin-dancer', row.name.slice(0, 2).toUpperCase()) : holder;
+  if (!body) holder.append(document.createTextNode(row.name.slice(0, 2).toUpperCase()));
+  if (body) {
+    holder.type = 'button'; holder.setAttribute('aria-label', `Få ${row.name} til at danse`); holder.title = `Tryk og se ${row.name} danse`;
+    holder.append(dancer); let turn = 0, reset;
+    holder.addEventListener('click', () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('fx-paused')) return;
+      if (holder.dataset.dance) return;
+      holder.dataset.dance = ['jump', 'spin', 'shuffle'][turn++ % 3];
+      const spark = el('span', 'skin-cheer', ['✦', '★', '✧'][turn % 3]); spark.setAttribute('aria-hidden', 'true'); holder.append(spark);
+      clearTimeout(reset); reset = setTimeout(() => { delete holder.dataset.dance; spark.remove(); }, 1400);
+    });
+  }
   const image = document.createElement('img'); image.alt = ''; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer';
   image.src = `https://mc-heads.net/${body ? 'body' : 'avatar'}/${row.uuid}/${body ? 160 : 48}`;
-  image.addEventListener('load', () => { holder.classList.add('skin-loaded'); }); image.addEventListener('error', () => image.remove(), { once: true }); holder.append(image); return holder;
+  image.addEventListener('load', () => { holder.classList.add('skin-loaded'); }); image.addEventListener('error', () => image.remove(), { once: true }); dancer.append(image); return holder;
 }
+if ('IntersectionObserver' in window) new IntersectionObserver(entries => { podium.classList.toggle('skin-motion-visible', entries[0].isIntersecting); }, { threshold: 0.05 }).observe(podium);
+else podium.classList.add('skin-motion-visible');
 function render() {
   const metric = METRICS[current], rows = snapshot?.boards[current] || [];
   document.querySelector('#leaderboard-title').textContent = metric.title;

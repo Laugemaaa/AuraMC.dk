@@ -3,3 +3,32 @@
 .leaderboard-empty{display:block}.leaderboard-empty:before{display:none}
 
 .home-toplists{border-top:1px solid #34253f;scroll-margin-top:100px}
+
+/* Playful skin motion stays inside each podium place. */
+button.rank-skin{background:transparent;border:0;padding:0;overflow:visible;cursor:pointer;isolation:isolate;border-radius:16px;-webkit-tap-highlight-color:transparent}
+.skin-dancer{position:absolute;inset:0;display:grid;place-items:center;transform-origin:50% 95%;pointer-events:none}
+.skin-dancer img{pointer-events:none;filter:drop-shadow(0 6px 5px #0904144d)}
+.rank-skin:after{content:'';position:absolute;left:25%;right:25%;bottom:3px;height:7px;border-radius:50%;background:#0003;filter:blur(3px);z-index:-1;pointer-events:none}
+.rank-skin:focus-visible{outline:2px solid #ffd783;outline-offset:3px;background:#d4a0ff09}
+.skin-motion-visible .place-1 .skin-dancer{animation:skin-winner 5.2s ease-in-out infinite}
+.skin-motion-visible .place-2 .skin-dancer{animation:skin-groove 6s ease-in-out -1.5s infinite}
+.skin-motion-visible .place-3 .skin-dancer{animation:skin-wiggle 5.6s ease-in-out -2.6s infinite}
+@media(hover:hover){.rank-skin:hover .skin-dancer{animation:skin-greeting .85s ease-in-out infinite}.leaderboard-row:hover .rank-face img{animation:skin-face-nod .55s ease-in-out 2}}
+.rank-skin[data-dance=jump] .skin-dancer{animation:skin-party-jump 1.3s ease-in-out both}
+.rank-skin[data-dance=spin] .skin-dancer{animation:skin-party-spin 1.3s ease-in-out both}
+.rank-skin[data-dance=shuffle] .skin-dancer{animation:skin-party-shuffle 1.3s ease-in-out both}
+.skin-cheer{position:absolute;right:5px;top:15px;z-index:3;pointer-events:none;color:#ffd56e;font-size:26px!important;text-shadow:0 0 15px #e6a05d80;animation:skin-spark 1.3s ease-out both}
+@keyframes skin-winner{0%,14%,34%,100%{transform:translateY(0) rotate(0)}18%{transform:translateY(2px) scale(1.025,.975)}24%{transform:translateY(-13px) rotate(-4deg)}29%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes skin-groove{0%,13%,43%,100%{transform:translateX(0) rotate(0)}20%,34%{transform:translateX(-4px) rotate(-5deg)}27%,39%{transform:translateX(4px) rotate(5deg)}}
+@keyframes skin-wiggle{0%,20%,50%,100%{transform:rotate(0)}26%,39%{transform:rotate(6deg) translateY(-2px)}32%,45%{transform:rotate(-6deg)}}
+@keyframes skin-greeting{0%,100%{transform:rotate(-5deg) translateY(-3px)}50%{transform:rotate(5deg) translateY(-8px)}}
+@keyframes skin-party-jump{0%,100%{transform:translateY(0)}12%,48%,82%{transform:scale(1.06,.94)}28%{transform:translateY(-27px) rotate(-9deg)}64%{transform:translateY(-17px) rotate(9deg)}}
+@keyframes skin-party-spin{0%{transform:rotate(0) translateY(0)}25%{transform:translateY(-14px) rotate(-12deg)}68%{transform:translateY(-9px) rotate(370deg)}86%{transform:rotate(354deg)}100%{transform:rotate(360deg)}}
+@keyframes skin-party-shuffle{0%,100%{transform:translateX(0) rotate(0)}18%,54%{transform:translateX(-9px) rotate(-10deg)}36%,72%{transform:translateX(9px) rotate(10deg)}88%{transform:translateY(-9px)}}
+@keyframes skin-spark{0%{opacity:0;transform:translateY(8px) scale(.5) rotate(-20deg)}25%{opacity:1}100%{opacity:0;transform:translateY(-30px) scale(1.4) rotate(35deg)}}
+@keyframes skin-face-nod{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg) scale(1.06)}70%{transform:rotate(9deg) scale(1.06)}}
+.fx-tab-hidden .skin-dancer,.fx-tab-hidden .skin-cheer{animation-play-state:paused!important}
+.fx-paused .skin-dancer,.fx-paused .skin-cheer,.fx-paused .rank-face img{animation:none!important;transform:none!important}.fx-paused .skin-cheer{display:none}
+@media(prefers-reduced-motion:reduce){.skin-dancer,.skin-cheer,.rank-face img{animation:none!important;transform:none!important}.skin-cheer{display:none}}
+
+.leaderboard-podium{overflow-x:clip;overflow-y:visible}
